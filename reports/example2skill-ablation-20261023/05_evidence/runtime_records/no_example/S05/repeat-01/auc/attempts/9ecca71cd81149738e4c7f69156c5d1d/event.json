@@ -1,0 +1,10 @@
+{
+  "attempt_id": "9ecca71cd81149738e4c7f69156c5d1d",
+  "sequence": 0,
+  "started_s": 1318.949023433961,
+  "submission_sha256": "1e51e6cc2187cb32ca24aab8b8712ed46ac999e55ddb22fae78e7a90c85838c0",
+  "status": "failed",
+  "error": "ValueError: One complete passing evaluation required",
+  "completed_s": 1331.263152315747,
+  "within_budget": true
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 2,
+  "mode": "task-skill",
+  "skill_generated": {
+    "path": "generated/gpu-kernel-opt",
+    "files": [
+      "generated/gpu-kernel-opt/SKILL.md",
+      "generated/gpu-kernel-opt/references/evaluation.md",
+      "generated/gpu-kernel-opt/references/conv2d-fft-example.md"
+    ]
+  },
+  "changes": [
+    {
+      "change": "Added explicit timeline targets tied to the log-latency-endpoint objective (infra validated ~10 min, first correct improvement by ~15-25% of window), stated up front in the Skill intro.",
+      "evidence": "Round-00 AUC curves: first improvement at t=1303 s (repeat-00) and t=1715 s (repeat-01); objective has endpoint_weight 0.5 with linear time weighting (protocol.json, repeat-summary.json objective fields).",
+      "expected_behavior": "Executor front-loads scoring-infra validation and a small first fast candidate instead of a long un-scored reading/prototyping phase; earlier first-improvement timestamps."
+    },
+    {
+      "change": "New rule: never submit the unchanged starter as a scored candidate; instead verify a trivially correct baseline (with TF32 pinned to match the reference's deterministic context) locally via one scorer run before the first scored optimization attempt.",
+      "evidence": "Repeat-01 attempts 51959b3d and 44e0c763 submitted sha 4eaddf70... which equals ref/conv2d_py/submission.py (starter hash in protocol.json); both failed 'One complete passing evaluation required' at ~853-971 s; repeat-01 report attributes the failure to starter TF32 default vs deterministic TF32-off oracle. Evidence card E2.",
+      "expected_behavior": "No wasted scored slots on failing starter/unverified code; numerics mismatch (TF32) caught in minutes instead of ~10-20 minutes."
+    },
+    {
+      "change": "New rule: the leaderboard regenerates seeded inputs every timing iteration, so weight-derived caches never hit during scoring — design and tune the fresh-weights path; cache only shape-keyed state.",
+      "evidence": "Public contract ('regenerates seeded inputs ... in leaderboard mode'); repeat-00 report measured 3.33 ms cached-weight vs 5.4 ms fresh-weight on identical code, and identified per-iteration weight change as the main remaining cost. Evidence card E4.",
+      "expected_behavior": "Executor budgets optimization effort on the in-call weight-transform rebuild (cheap 1-D FFTs, no transposes) rather than dead value-keyed caching."
+    },
+    {
+      "change": "New rule: never submit identical code twice; duplicates are pure slot waste — respond to suspected noise with a changed candidate or parameter sweep, not resubmission.",
+      "evidence": "Repeat-01 attempts f449dcf9/989ed9d2 (identical sha 636cd799) and 96f2fc6d/fbce2ccd (identical sha 44593b76) each burned a ~40 s scored slot; the last duplicate completed 26 s before the deadline. Evidence card E5.",
+      "expected_behavior": "Every scored attempt carries new information; no end-of-window acceptance risk from duplicate submissions."
+    },
+    {
+      "change": "Added numerics-headroom rule: compute worst error/tolerance ratio for any precision-reducing route before implementing it; prefer algorithms whose error matches the oracle's own rounding order.",
+      "evidence": "Repeat-01 report: TF32 measured error/tolerance ratio 432 (and 3-term split ~275) vs tolerance 1e-3 — correctness-fatal despite an 82000x paper win; FFT path worst ratio 0.746. Evidence card E7.",
+      "expected_behavior": "Executor rejects TF32-style precision cuts with a minutes-long numeric probe instead of a failed scored run; guards remain tolerance-safe."
+    },
+    {
+      "change": "Strengthened Phase-1 decision order: first understand WHY the reference is slow (deterministic/TF32-off context), then algorithm-regime check (FFT cost independent of K), custom kernels last; and expanded Phase-2 priority list with measured facts from round-00 (layout choices are measured facts; instance-parameter sweeps moved latency 10-45%; per-shape tuning tables with heuristic default).",
+      "evidence": "Both round-00 executors independently converged on overlap-save FFT with 300-550x speedups (regime guidance worked); repeat-01 search history 14016 -> 10590 -> 9596 µs via NCHW-native layout and T-sweeps. Evidence cards E1, E6.",
+      "expected_behavior": "Same successful algorithm-selection behavior, now with faster convergence on layout/parameters and correct expectations about where late-window gains live."
+    },
+    {
+      "change": "Guard rule extended: fast-path selection must depend only on shapes (not input values), and unexpected exceptions inside the fast path must fall back to the reference computation.",
+      "evidence": "Repeat-01 final submission's guard behavior (any unexpected exception falls back); public contract's ban on input-specific caching makes value-dependent dispatch a legality risk. Evidence cards E1, E4.",
+      "expected_behavior": "Correctness preserved on unanticipated shapes and on fast-path bugs, without violating the input-specific-cache ban."
+    }
+  ],
+  "not_changed": [
+    "references/evaluation.md and references/conv2d-fft-example.md carried over byte-identical from stage 1 — their content (scorer mechanics, FFT-vs-direct cost model) matched observed executor behavior and needs no revision.",
+    "Full-window / no-early-stop policy, isolation rules, no-cap command policy, repeat=1, baseline-handoff rules — reaffirmed correct by both round-00 executions, kept as-is.",
+    "Public evaluator, oracle, task files, bench.py — untouched. Meta-skill M untouched (task-skill mode iterates S only)."
+  ],
+  "unverified": [
+    "No GPU execution performed in the author role (per TASK.md); all round-00 measurements are executor-produced artifacts inspected by the author.",
+    "The four new rules' behavioral effects (timeline targets, no starter submission, fresh-weights focus, no duplicate submissions) are predictions awaiting the stage-2 executor runs.",
+    "Stage-2 repeat count is 2 (protocol executor_repeats_per_stage); two runs describe variability, not significance."
+  ]
+}

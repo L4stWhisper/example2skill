@@ -1,0 +1,10 @@
+{
+  "attempt_id": "b392f2d7bff84a098b06fc552571d16a",
+  "sequence": 0,
+  "started_s": 724.2256592297927,
+  "submission_sha256": "3bc2ff694205ff67ab185cce8a5f73e736b4ad176c185cd281687ac08f860dcb",
+  "status": "passed",
+  "latency_s": 0.008685738722483316,
+  "completed_s": 773.2755550416186,
+  "within_budget": true
+}

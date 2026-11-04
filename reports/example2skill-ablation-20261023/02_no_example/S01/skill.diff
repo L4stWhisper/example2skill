@@ -1,0 +1,149 @@
+--- previous/SKILL.md
++++ current/SKILL.md
+@@ -0,0 +1,54 @@
++---
++name: gpu-kernel-opt
++description: Optimize a GPU operator (e.g. Conv2D) against a fixed public evaluator within a continuous 3600-second search window — repeatedly form bottleneck hypotheses, implement candidates in submission.py, verify correctness, measure with the official scorer, and keep the best fully-passing candidate. Covers any GPU operator task with a reference implementation, public test/benchmark specs, and a latency-based leaderboard scorer.
++---
++
++# GPU Kernel Optimization (continuous one-hour search)
++
++You are given a public task contract: `ref/<operator>_py/{task.py,task.yml,reference.py,submission.py}` (exact semantics, input/output shapes, tests, benchmark specs), an evaluator/scorer you must not modify, and a **single continuous 3600-second wall-clock budget** for the whole search. Your job: make the ranked benchmark latency of `custom_kernel` as low as possible, without breaking correctness, and improve it **continuously** until the deadline — never stop early because you already found a speedup.
++
++The coordinator hands you the same-card measured reference baseline `L_ref` before your window opens; it is your t=0 best. The objective (per protocol) combines **final endpoint latency** and **time-weighted improvement over the search** (log-latency, linear time weighting, endpoint weight 0.5): a correct speedup measured early is worth more than the same speedup found late. So: get one correct, non-trivial improvement running and scored early, then keep iterating.
++
++## Hard rules (violating these voids everything)
++
++1. **Correctness first.** The pipeline runs all correctness tests → benchmark row → leaderboard timing, and stops at the first failure. A candidate only counts if the *complete* pipeline passes. Preserve dtype, shape, and the output convention of the starter (return the output tensor; the starter writes into the provided `output` buffer and returns it).
++2. **No timing evasion.** All work for each input must happen inside the measured call. No caching of input-specific results, no extra execution queues to dodge timing, no moving computation out of the measured region, no dummy GPU warm-up loops beyond normal JIT/scorer warm-up. Legitimate ahead-of-time compilation and reusable scratch buffers ARE allowed.
++3. **Static precheck constraints:** submission must be a UTF-8 Python file `submission.py`, non-empty, under 1,000,000 bytes, and must NOT contain the case-insensitive substring `stream` — including in comments and identifier names. Check this before every submission (e.g. `grep -i stream submission.py`); it is a silent, trivial way to lose a whole candidate cycle.
++4. **Don't modify** the reference, evaluator, task files, or test cases. Use the shipped evaluator unchanged.
++5. **One deadline.** Your total budget is 3600 s of wall clock from session start; early handoff is resumed in the same session with the same deadline — the clock never resets. There are NO per-command or per-profiler time caps other than this total budget. Spend the time on candidate improvement, not on re-profiling the unchanged reference (the coordinator already measured it for you).
++
++## Loop to run (repeat until the deadline)
++
++1. **Measure/estimate the current bottleneck** of the current best (or the starter, on the first pass): problem size, arithmetic intensity, memory traffic. Use the cost model (see `references/candidate-playbook.md`) rather than re-benchmarking the reference.
++2. **Pick one falsifiable hypothesis** with the best expected-value: "change X should reduce cost Y by ~Z because mechanism M; if it doesn't, M is wrong or another bottleneck dominates."
++3. **Implement the candidate** in `submission.py` (keep the last passing version in a separate file, e.g. `best.py`, before editing).
++4. **Verify + measure with the official scorer only:**
++   ```bash
++   python tools/bench.py --episode . --submission submission.py --repeat 1 --output results/candidate-NNN.json
++   ```
++   `--repeat 1` is the fixed protocol for this experiment. The output only counts if `status == "passed"`; the score is `median_us` (µs, lower is better) from the last `benchmarks` row via leaderboard mode. Use a new output path each time (the tool refuses to overwrite). Do not build your own timing loop for scoring decisions; quick informal A/B checks are fine for pruning, but every keeper must pass the official pipeline.
++5. **Record the result** (candidate file, score, what changed, what you learned) in a running log. Update `best.py` when a candidate fully passes and beats the previous best.
++6. **Go back to 1.** Stopping conditions: only the 3600 s deadline. Reserve only the time actually needed for a final confirmation run of your best candidate and cleanup. No idle waiting, no re-submitting identical code to fish for timing noise.
++
++## Search strategy guidance
++
++Full decision rules: `references/candidate-playbook.md`. Summary of priorities:
++
++- **Start from the starter, understand it, then replace the algorithm, not just constants.** For torch-based starters, the fastest paths are usually: (a) try the mature library routes the starter does not use (e.g. different backend call / layout / precision-friendly formulation), (b) custom Triton kernels (a small, compiled-on-first-call, correctness-checkable step up), (c) algorithmic reformulation when the math allows (e.g. for convolutions: implicit GEMM, FFT when kernel is large, Winograd when kernel is small and tolerance allows — validate numerics each time, tolerance here is rtol/atol 1e-3).
++- **One change per candidate** when you need attribution; batch small tweaks when the cost model is confident. Always keep a correct fallback.
++- **Numerical tolerance is a resource.** The checker allows rtol=atol=1e-3 vs the fp32 reference; approaches that trade a little accuracy for a lot of speed (TF32-ish precision, reformulations with controlled error) are legitimate ONLY if the full pipeline still passes. Re-verify after every precision-affecting change; error can vary with shape.
++- **Cost model over profiling.** With no per-command caps, a quick `nvidia-smi` / torch profiler check is affordable when genuinely ambiguous, but prefer estimating FLOPs and bytes moved first — it is faster and the shapes are public.
++- **Compile time is your time.** Triton/torch JIT compilation happens inside your 3600 s. A candidate that is 5% faster but costs 300 s of compiles across the session is usually a bad trade; prefer few, parameterized kernels (autotune sparingly, cache compiled artifacts in the session).
++- **When a candidate fails:** read the failure (correctness mismatch vs stage failure vs static precheck) before writing the next one. Correctness mismatches on random inputs usually mean an indexing/layout bug; test the failing shape locally at small size first if the harness output is unclear.
++
++## What NOT to do
++
++- Don't stop or "wrap up" because you found a speedup, feel stuck, or believe there's no headroom. Keep proposing and testing candidates until the deadline; if out of ideas, revisit discarded approaches with the improved understanding, or micro-optimize the current best (tiling, vectorization, occupancy, memory layout).
++- Don't re-optimize or repeatedly profile the unchanged reference — its measured baseline is already handed to you.
++- Don't encode timing-noise wins: if two candidates are within noise, prefer the one with the better cost-model story, and note the ambiguity.
++- Don't assume local seeds are the online workload — they are probes. A candidate must be correct for arbitrary inputs of the spec'd shapes, not just the public seeds.
++- Don't trust a silent fallback: if your code tries "fast path, else torch", verify the fast path actually executed (e.g. via a one-off assert during development), or you're benchmarking the fallback.
++
++## Deliverable at deadline
++
++The best `submission.py` that fully passed the official pipeline, plus your candidate log (`results/*.json` receipts and a short summary: best score, baseline, what worked, what failed and why). If nothing beat the baseline, deliver the best passing candidate and the honest record.
+--- previous/references/candidate-playbook.md
++++ current/references/candidate-playbook.md
+@@ -0,0 +1,89 @@
++# Candidate playbook: bottleneck analysis and candidate selection
++
++This is decision guidance for choosing the next candidate. It encodes general,
++domain-public GPU optimization knowledge (labeled as external priors, not
++measurements from this task), plus the task-specific constraints read from the
++public contract.
++
++## 1. Build the cost model before writing code
++
++For each benchmark spec (from `task.yml`), compute:
++
++- **FLOPs**: e.g. for Conv2D with batch B, channels C, input H×W, kernel K×K:
++  `2 * B * C_out * C_in * K^2 * (H-K+1) * (W-K+1)`. With C_out = C_in = C this
++  grows as O(B·C²·K²·S²) — note the ranked specs push K up to 32 and C to 128,
++  which is compute-heavy, not memory-bound.
++- **Bytes**: read input + kernel, write output. Arithmetic intensity =
++  FLOPs/bytes; compare against the GPU's nominal FLOP/byte ratio to classify
++  compute-bound vs memory-bound.
++- **Compare with L_ref**: implied utilization. If the reference achieves a small
++  fraction of peak, the headroom is in algorithm/backend selection, not tuning
++  tile sizes.
++
++Rank the benchmark rows by where the reference is furthest from the roofline;
++the ranked row (last `benchmarks` entry) is the one scored, so weight your
++effort toward it, but correctness tests cover other shapes (all must still pass).
++
++## 2. Candidate ladder (cheapest first, per hypothesis)
++
++1. **Library/backend route**: the starter's call is rarely the only correct one.
++   Try the equivalent mature implementations (cuDNN paths via different call
++   forms, `channels_last` memory format when it helps conv, folded GEMM
++   formulations). Cost: minutes. Correctness: usually safe.
++2. **Precision within tolerance**: tolerance is 1e-3/1e-3 vs fp32 reference.
++   TF32 or bf16-accumulate approaches can be legitimate IF the pipeline passes
++   on all public tests — but error is shape-dependent, so re-verify each shape.
++   Do not claim a speedup from a path that silently falls back to fp32.
++3. **Custom Triton kernel**: single-file, compiles on first call, no separate
++   build step. Good for fused/precomputed layouts the library routes miss.
++   Start from a straightforward tiling of the output, then improve.
++4. **Algorithmic reformulation** (conv-specific examples, general knowledge):
++   - Implicit GEMM / im2col+matmul when GEMM throughput dominates.
++   - FFT-based convolution when K is large (K=32 row: O(S² log S) per channel
++     pair vs O(K²) direct) — extra memory and complex arithmetic; only wins on
++     large K, verify numerics.
++   - Winograd when K is small (3/4-ish) — the specs here use even K (4..32),
++     where Winograd variants are less standard; treat as speculative.
++5. **Micro-optimization of the current best**: tile sizes, vectorized loads,
++   shared-memory staging, occupancy (blocks per SM), avoiding bank conflicts,
++   precomputing kernel transforms once (kernel is fixed per call — but the
++   transform must happen inside the measured call unless cached legitimately
++   as reusable scratch, never input-specific answers).
++
++## 3. Choosing among hypotheses
++
++- Expected value = P(mechanism is right) × P(implements correctly in time) ×
++  expected gain ÷ time cost. Early in the window favor high-P, medium-gain
++  (library routes, precision); later, if the best is mature, favor bigger
++  algorithmic bets or targeted micro-optimization.
++- Keep the ladder diverse: if two consecutive candidates in the same family
++  failed for the same mechanism-level reason, switch families.
++- Track time spent per candidate; a candidate family whose iterations routinely
++  exceed ~15 min without a pass is starving the endpoint score.
++
++## 4. Failure diagnosis quick table
++
++| Symptom | Likely cause | Next probe |
++|---|---|---|
++| Precheck rejection | `stream` substring, size, encoding | grep and fix; re-submit |
++| Correctness mismatch on some shapes | indexing/layout bug, precision | small repro at failing shape; compare intermediate tensors |
++| All tests pass but slow | fallback path taken, compile in measured region | assert fast path executed; pre-warm compile |
++| Leaderboard slower than quick A/B | L2-cold timing, seeded fresh inputs (scorer clears L2 and regenerates inputs) | trust the official scorer only |
++| Timeout in a stage | algorithmic complexity too high for that shape | complexity check; abort that family |
++
++## 5. Known evaluator facts (from the public snapshot; do not re-derive)
++
++- Pipeline: test (all `tests` rows) → benchmark (`benchmarks` rows) →
++  leaderboard (ranked = last `benchmarks` row); first failure stops.
++- Timing uses CUDA events, clears L2 before each measurement, regenerates
++  seeded inputs, and rechecks correctness in leaderboard mode.
++- `tools/bench.py` is the strict wrapper: refuses partial pipelines, NaN
++  scores, changed submissions mid-run, and existing output paths.
++- Ranked spec for the training operator (conv2d_v2):
++  `size=256, kernelsize=32, channels=128, batch=1` — but read the shipped
++  `task.yml` yourself; specs are public and may differ per episode.
++- Output convention: starter writes into the provided `output` tensor and
++  returns it; the checker compares the returned tensor to the reference.
++  Safest is to match the starter's convention exactly.
++- The reference runs under a deterministic context (TF32 off, deterministic
++  algorithms) — the checker's expected values come from that path.

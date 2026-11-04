@@ -1,0 +1,10 @@
+{
+  "attempt_id": "22d33496da444f789f1f4c2802158b7b",
+  "sequence": 2,
+  "started_s": 3501.0078006447293,
+  "submission_sha256": "fee1e74d1a8ea52d2721e4d5be4c4773d597920fc18ab41a57944d4c64c3f746",
+  "status": "failed",
+  "error": "RuntimeError: evaluator did not finish: /data/sunjh/example2skill/cumulative-v6-20261020/training/round-03/executions/repeat-00/auc/attempts/22d33496da444f789f1f4c2802158b7b/evaluation-run/receipt.json",
+  "completed_s": 3600.081278528087,
+  "within_budget": false
+}

@@ -1,0 +1,59 @@
+{
+  "status": "draft_unverified",
+  "base_skill_files": {
+    "agents/openai.yaml": "a0b6a16e20e94e34809e85f89417f6d90155e476f69b9e957128934d9b21a77f",
+    "references/anytime.md": "c2453fb9b225c95b95737ee77b4f5ec1780f5fd0bc4f786443c407e9f2fbc105",
+    "references/contracts.md": "33d6816b7f2fe7a6cc3f07dae46e24b683cef61c33991087e843889819cff6ff",
+    "references/gpu-instantiation.md": "8fa0d8778e6970ca0fd2bb30a516670ed855cadbc28f4cfa3f1498ad7cb7a9ec",
+    "references/iteration.md": "910a6fe590c0412f56f48d0e3e482a75f69a53db4fcfede4971d3906d87f507f",
+    "scripts/bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+    "scripts/prepare_episode.py": "ed9337f4db7a43a9efee1647774426bcecab90f8232499726ea1ce6f4cff30c6",
+    "SKILL.md": "e55d601370c0db2370e426fff7240a9b39ed826dd3620b9b3e1f14cb347650eb"
+  },
+  "candidate_skill_files": {
+    "agents/openai.yaml": "a0b6a16e20e94e34809e85f89417f6d90155e476f69b9e957128934d9b21a77f",
+    "references/anytime.md": "aee04a61eb1b1d97921281765c1c82823848335b7eed52b2b0da4fc6230dc9a1",
+    "references/contracts.md": "c01a15855305efabaceea0a035b5e847a9fb3d75fd221417a875e7e08f1a418d",
+    "references/gpu-instantiation.md": "874491b63ae870185c99b7b88848c351b57a523513a852163da87de97e72b937",
+    "references/iteration.md": "7792d8ff02b47bcc4779f26c72568f1bb2fc5486a44eb604488228fa87a19870",
+    "scripts/bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+    "scripts/prepare_episode.py": "ed9337f4db7a43a9efee1647774426bcecab90f8232499726ea1ce6f4cff30c6",
+    "SKILL.md": "39a5aeca1fb3f23fd82a2c6254356252a4badd2a111d61f21e08417ed188b805"
+  },
+  "changed_files": [
+    "references/anytime.md",
+    "references/contracts.md",
+    "references/gpu-instantiation.md",
+    "references/iteration.md",
+    "SKILL.md"
+  ],
+  "unchanged_runtime_scripts": true,
+  "math_checks": [
+    {
+      "T": 7200,
+      "completion_s": 1800,
+      "B_s": 0.006,
+      "L_s": 0.005,
+      "predicted_gain": 0.15953136219471026,
+      "recomputed_gain": 0.15953136219471026
+    },
+    {
+      "T": 7200,
+      "completion_s": 7000,
+      "B_s": 0.02,
+      "L_s": 0.005,
+      "predicted_gain": 0.7124012689088326,
+      "recomputed_gain": 0.7124012689088327
+    },
+    {
+      "T": 3600,
+      "completion_s": 1200,
+      "B_s": 0.05,
+      "L_s": 0.049,
+      "predicted_gain": 0.016835589431266226,
+      "recomputed_gain": 0.016835589431266222
+    }
+  ],
+  "source_markdown_chars": 14349,
+  "candidate_markdown_chars": 14996
+}

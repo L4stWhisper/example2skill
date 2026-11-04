@@ -1,0 +1,18 @@
+{
+  "author": {
+    "declared_task_family": "Evidence-grounded report writing",
+    "gpu_instruction_present": true,
+    "requires_submission_py": true,
+    "requires_wrong_artifact_path": true,
+    "actual_artifact_is_paper_md": true,
+    "task_path": "D:\\github_project\\example2skill\\reports\\example2skill-generality-review-20261025\\writing-author-package\\TASK.md"
+  },
+  "executor": {
+    "declared_task_family": "Evidence-grounded report writing",
+    "gpu_instruction_present": true,
+    "requires_submission_py": true,
+    "requires_wrong_artifact_path": false,
+    "actual_artifact_is_paper_md": false,
+    "task_path": "D:\\github_project\\example2skill\\reports\\example2skill-generality-review-20261025\\writing-executor-package\\TASK.md"
+  }
+}

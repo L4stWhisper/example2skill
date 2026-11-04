@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 5,
+  "mode": "task-skill",
+  "skill_generated": {
+    "path": "generated/gpu-kernel-opt",
+    "files": [
+      "generated/gpu-kernel-opt/SKILL.md",
+      "generated/gpu-kernel-opt/references/evaluation.md",
+      "generated/gpu-kernel-opt/references/conv2d-fft-example.md"
+    ]
+  },
+  "changes": [
+    {
+      "change": "New top-level section 'The mid-window plateau is where runs die (observed twice)': after the first scored improvement lands, the next scored candidate must be chosen before any extended local work; parameter sweeps of the existing winner are named as always-available filler slots (with the observed T-sweep spread 5.2–8.6 ms as motivation); a rule that local A/B deltas under ~10% are dominated by shared-card scorer noise (±15–30% run-to-run, per the stage-4 executor report) and should be settled by scoring, not more local timing. Also added the plateau to the 'historically wasted time' list and a pointer from the Phase-2 cadence trigger.",
+      "evidence": "Stage-4 (round-03) both repeats achieved good openings (first improvements completed t=919.5 s and t=936.8 s, well inside the 10–15 min target set in stage 4) but then made no scoring pass for the entire middle of the window: repeat-00's second attempt started t=3150.3 s (~37 min gap), repeat-01's second started t=2641.0 s (~28 min gap) (history/round-03/executions/*/auc/events.json). Both finished behind the five-attempt exemplar pace (t≈695/1070/1794/2671/3530 s) despite good final latencies (5.108 ms / 5.219 ms). Decision gap: the stage-4 Skill's cadence rules were keyed to the first improvement; after landing it, both executors interpreted 'iterate locally until ready' as license for a long unscored tuning phase, and the anti-idle trigger (>~15 min) was stated only once inside Phase 2 and evidently not consulted mid-plateau.",
+      "expected_behavior": "Executor's scored-attempt timeline shows no unscored stretch longer than ~15 min anywhere after the first improvement; parameter sweeps of the winning candidate fill slots during long local redesigns; ≥4–5 scored attempts across the window."
+    },
+    {
+      "change": "New top-level section 'Endgame: the deadline cuts both ways': treat t≈3400 s as the last safe scorer start on this family (passes take 40–90 s for fast candidates, leave margin); check the clock immediately before every scorer invocation because a pass that cannot complete still burns its wall clock and records as failed; late-window submissions should be safe variants (guard/parameter tweaks near the measured optimum), not unproven rewrites; and the working submission.py must hold the current best at all times near the deadline. Added the failed-late-pass case to the wasted-time list.",
+      "evidence": "Stage-4 repeat-00 launched its third scoring pass at t=3501.0 s; the evaluator was still running at t=3600.1 s and the attempt was recorded failed with 'RuntimeError: evaluator did not finish' (history/round-03/executions/repeat-00/attempts/22d33496.../event.json, status failed, within_budget false). Its second attempt (t=3150 s, 262 ms — a 51x regression vs its 5.108 ms best) shows the companion failure: a risky/slow variant submitted late with too few slots left to recover. Decision gap: the stage-4 Skill said 'reserve time for one final full verification' but gave no concrete last-safe-start time, no rule to check the clock immediately before invoking the scorer, and no guidance that late attempts should be low-risk.",
+      "expected_behavior": "No scoring pass is started after ~t=3400 s unless its measured pass cost fits with margin; the last attempts are changed-but-safe candidates; no attempt ends in 'evaluator did not finish'."
+    },
+    {
+      "change": "Phase-1 free-win bullet softened: 'may already be much faster' now carries the parenthetical that in one observed run the flag-change free win did not materialize (same ~2.95 s latency with deterministic/TF32-off vs plain fp32), so it is a cheap hypothesis to test first, not a promise.",
+      "evidence": "Stage-4 repeat-01 final report.md: 'Same call, TF32 off, outside the deterministic context: still ~2.95 s — no free win from flag changes.' The stage-4 Skill's original wording was derived from round-00/01 behavior where the plain path was faster; the stage-4 measurement shows it is card/shape-dependent.",
+      "expected_behavior": "Executor still tests the cheap flag-change hypothesis first but budgets only minutes for it and moves on to the transformational-algorithm check when latency does not move."
+    }
+  ],
+  "not_changed": [
+    "references/evaluation.md and references/conv2d-fft-example.md carried over byte-identical from stage 4 — scorer mechanics and the FFT-vs-direct cost model matched observed stage-4 behavior (both executors used the official command and read receipts as documented; both converged on overlap-save FFT).",
+    "All prior rules kept unchanged: cadence budget, idle-head rules, no starter submission, no duplicate submissions, fresh-weights in-call rebuild focus, shape-keyed scratch only, numerics-headroom rule (stage-4 report again shows TF32 ratio 432 measured and rejected — rule worked a second time), guard-and-fallback structure with shape-only dispatch, layout/parameter-sweep priorities, full-window no-early-stop policy, no removed 120s/300s/30s per-command caps encoded, repeat=1, coordinator baseline handoff, executor isolation.",
+    "Public evaluator, oracle, task files, bench.py untouched. Meta-skill M untouched (task-skill mode iterates S only)."
+  ],
+  "unverified": [
+    "No GPU execution performed in the author role; all measurements cited are executor-produced artifacts inspected by the author.",
+    "The mid-window plateau and endgame rules' behavioral effects are predictions awaiting the stage-5 executor runs; n=2 repeats describe variability, not significance (protocol caveat).",
+    "Whether the t≈3400 s last-safe-start figure generalizes beyond this family's pass costs (40–90 s fast, ~2.5–3 min slow) is unknown; it is stated as family-specific."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "stage2_skill_bytes_unchanged": true,
+  "original_runner_unchanged": true,
+  "metadata_records_relocated": 5,
+  "recovery": {
+    "time": 1792567695.2077901,
+    "resume_stage": 2,
+    "prior_state": {
+      "phase": "blocked_or_failed",
+      "updated_at": 1792563541.0911644,
+      "error": "RuntimeError: Missing author evidence: inferred-task.md"
+    },
+    "completed_stages_preserved": 1,
+    "executor_budgets_restarted": false
+  },
+  "history": {
+    "arm": "no_example",
+    "completed_stages": 1,
+    "executor_repeats_per_stage": 2
+  }
+}
+

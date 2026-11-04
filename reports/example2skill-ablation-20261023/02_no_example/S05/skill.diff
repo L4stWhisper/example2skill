@@ -1,0 +1,100 @@
+--- previous/SKILL.md
++++ current/SKILL.md
+@@ -21,7 +21,7 @@
+ 
+ ## Time-budgeted session plan (check the clock at every step)
+ 
+-Measured evidence from prior independent runs of this task family, in every round so far: the dominant objective loss is **(a) wall-clock time before the first scored keeper, and (b) long stretches with zero official submissions while you develop "the next big thing" internally**. A session that scored its first passing candidate at ~12 min reached a normalized AUC of 0.18–0.21 while a session that first scored at ~19.5 min ended at 0.37 — and one prior session that first scored at ~28 min ended at 0.51 despite finding the *faster final kernel*. The late-start sessions lost 1000–1600 s of full-reference-weight dead time, worth far more than a better endpoint recovered. Just as damaging: both latest sessions had multi-thousand-second internal-development gaps (736 s → 2733 s in one, 1649 s → deadline in the other) during which the official scorer saw nothing — one of them stalled at a 36x-worse endpoint because the entire second half of its window produced no submission. Apply this schedule. It is guidance for allocating time, not per-command limits — the only enforced cap is the 3600 s total.
++Measured evidence from prior independent runs of this task family, in every round so far: the dominant objective losses are **(a) wall-clock time before the first scored keeper, (b) long stretches with zero official submissions while you develop "the next big thing" internally, and (c) endgame mismanagement** — improvements that exist and are locally verified but never get an official score before the window closes. A session that scored its first passing candidate at ~12 min reached a normalized AUC of 0.18–0.21 while a session that first scored at ~19.5 min ended at 0.37 — and one prior session that first scored at ~28 min ended at 0.51 despite finding the *faster final kernel*. The late-start sessions lost 1000–1600 s of full-reference-weight dead time, worth far more than a better endpoint recovered. Just as damaging: sessions had multi-thousand-second internal-development gaps during which the official scorer saw nothing — one stalled at a 36x-worse endpoint because the entire second half of its window produced no submission. And in the most recent round, a session that did everything else right still left a verified 3.8% endpoint improvement unscored because it started its final official run too late to complete. Apply this schedule. It is guidance for allocating time, not per-command limits — the only enforced cap is the 3600 s total.
+ 
+ | Elapsed | Milestone | If you are behind |
+ |---|---|---|
+@@ -29,8 +29,8 @@
+ | **≤15 min** | **Candidate #1 officially scored and passing.** A minutes-to-write library-level variant of the starter (different backend call, equivalent formulation, layout change, or a within-tolerance precision knob). | If candidate #1 is still uncompilable at 12 min, submit the highest-value candidate you can make pass *right now* — even a trivial one — then continue. Your first keeper's value is dominated by *being scored early*, not by being fast. |
+ | 15–45 min | 2–4 more candidates from different families (see the playbook ladder). One official score per candidate, no idle gaps between them. | Batch small tweaks instead of one-at-a-time attribution. |
+ | 45 min–~60 min | Mid-session checkpoint: you must hold a **scored best well below the baseline**. If not, re-plan — you are likely stuck in one failing family; switch. | — |
+-| 60 min–deadline | Keep proposing, scoring and recording candidates. Once the best is mature, shift effort toward micro-optimization of it (tiling, layout, block structure, vectorization, precision where the tolerance allows) and toward *re-visiting* earlier-discarded families with what you've since learned. | — |
+-| last ~5 min | Stop new work; final confirmation run of the best candidate and cleanup. | — |
++| 60 min–~53 min-to-go | Keep proposing, scoring and recording candidates. Once the best is mature, shift effort toward micro-optimization of it (tiling, layout, block structure, vectorization, precision where the tolerance allows) and toward *re-visiting* earlier-discarded families with what you've since learned. | — |
++| **last ~5 min** | **Endgame, run to a hard schedule.** By T−300 s at the latest, stop all new work and start the final official confirmation run of the best passing candidate. An official run takes well under a minute *when it completes* — but an attempt started too near the deadline can be cut off mid-evaluation and score nothing (observed: a final attempt at T−21 s failed with "evaluator did not finish"). Never overwrite `submission.py` with an untested or unofficially-unverified variant in the last minutes; an unscored overwrite of a passing file is a pure downside trade. | If a promising variant is only locally verified at T−300 s, decide by risk: officially scoring it costs ~1 minute and, if it passes and wins, improves the endpoint; if the run fails, you still have time to re-confirm the previous best. Start it at T−300 s, not T−60 s. |
+ 
+ Operating rules that keep the schedule honest:
+ 
+@@ -38,8 +38,9 @@
+ - **Pick candidate #1 as "minutes to write, low failure risk" — not as your best idea.** A mature-library reformulation is a keeper's job, not a showcase. The big algorithmic bet is candidate #2 or #3, *after* a keeper is on the board.
+ - **Timebox reading and planning to minutes, not hours.** The whole public contract is a handful of small files. Prior runs lost 20+ minutes to re-reading files and "understanding the environment" before writing any code.
+ - **Score one candidate at a time, officially, and never wait idle.** Each official bench run takes well under a minute of wall clock in this harness. The moment a candidate passes locally, submit it officially.
+-- **Dead air is a bug.** If you notice you have gone >15 minutes without submitting anything to the official scorer, stop and submit the best current code now, then resume improving. **Long internal-development gaps are the single most repeated failure mode across every measured round**: sessions disappear into building/perfecting one ambitious candidate for 30+ minutes with zero scored attempts, then either run out of window or deliver a 36x-worse endpoint. The fix is mechanical: while the ambitious candidate is still half-written, submit *checkpoint* versions of it (or of the current best with one safe tweak) at regular intervals. An officially scored checkpoint that is only 2x better than baseline is strictly better than a perfect candidate that never gets scored.
+-- **Don't stop while there is time.** "Found a speedup", "feel stuck" and "no headroom left" are all reasons to keep going, not to stop. If out of ideas, micro-optimize the current best or revisit a discarded family.
++- **Dead air is a bug — 10 minutes, not 15.** If you notice you have gone **>10 minutes without submitting anything to the official scorer**, stop and submit the best current code now, then resume improving. Long internal-development gaps are the single most repeated failure mode across every measured round: sessions disappear into building/perfecting one ambitious candidate with zero scored attempts, then either run out of window or deliver a far-worse endpoint. Even in the best-measured session, ~15-minute gaps between official attempts were the largest remaining AUC loss. The fix is mechanical: while the ambitious candidate is still half-written, submit *checkpoint* versions of it (or of the current best with one safe tweak) at regular intervals. An officially scored checkpoint that is only 2x better than baseline is strictly better than a perfect candidate that never gets scored.
++- **The endgame has its own rules.** Two things are lost only at the end of the window and nowhere else: (1) a locally-verified improvement that never gets officially scored (observed: a bit-identical 3.8%-faster variant left unscored because the window expired before a ~40 s official run could complete), and (2) a final attempt started so late that the evaluator is cut off mid-run and the attempt scores as failed. From T−300 s on: no new experiments, only (a) officially score any locally-verified improvement that is ready, one at a time, newest-first if several, and (b) confirm the final `submission.py` equals your best *officially passing* candidate. Reserve the final ~60 s for nothing at all — do not start an official run you cannot finish.
++- **Don't stop while there is time.** "Found a speedup", "feel stuck" and "no headroom left" are all reasons to keep going, not to stop. If out of ideas, micro-optimize the current best or revisit a discarded family. (The one exception is the endgame schedule above: after T−300 s, "keep going" means "secure the endpoint", not "start one more experiment".)
+ 
+ ## Loop to run (repeat until the deadline)
+ 
+@@ -60,6 +61,7 @@
+ 
+ - **First keeper, then depth.** Candidate #1 is a correct, minutes-to-write library-level reformulation. After it is scored, go for the **algorithmic complexity break**: pick candidates by the cost model's biggest gap-to-roofline, not by ease of incremental tweaking. On compute-heavy specs the largest observed wins came from changing the algorithm class (e.g. direct conv → FFT), not from tuning constants; two-digit factors are available when the reference is far from the roofline.
+ - **Numerical tolerance is a resource — decide it by measurement, not by default.** The tolerance (rtol/atol 1e-3 vs an fp32 reference) can admit big wins (TF32-class shortcuts; FFT reformulations), but error scales with the reduction length, so **run a numeric probe at the ranked shape before committing to any transform/accumulate dtype**. Observed on this task family: at a per-output reduction of ~10^5 terms, bf16/fp16 paths landed far outside 1e-3 and fp32 im2col+GEMM was marginal, but *both* wrong extremes were observed: naive "fp32 is always safe" fails on long reductions, AND "long reductions need float64" is also false — one session measured fp32 FFT error at ~0.68 of the tolerance budget (0 violating elements) while float64 was 1.4–1.7x slower, and rode fp32 to a 36x better endpoint; another session defaulted to float64 and stalled. The rule is: **probe fp32 at the ranked shape first; use float64 only when the probe actually fails**; if neither precision works, block the computation (blocked float64 stays well inside tolerance) — trading memory for exactness, not accuracy for speed.
++- **Local wins are provisional until officially scored.** A variant that beats your best in your own A/B can regress under the official scorer (observed: 5.40 ms locally vs 6.73 ms officially — the official environment clears L2 and regenerates seeded inputs, and its timing is the only timing that counts). Never replace your best *passing* file with a variant whose only evidence is a local measurement; score it officially first, and if it regresses, restore the previous best immediately.
+ - **One change per candidate** when you need attribution; batch small tweaks when the cost model is confident. Always keep a correct fallback.
+ - **Compile time is your time.** JIT compilation happens inside your 3600 s. A candidate that is 5% faster but costs 300 s of compiles across the session is usually a bad trade; prefer few, parameterized kernels (autotune sparingly).
+ - **When a candidate fails:** read the failure (correctness mismatch vs stage failure vs static precheck) before writing the next one. A failed attempt is cheap (~20–60 s official wall time); a wrong-but-passing attempt discovered late is expensive. Don't over-avoid failing — an attempt that fails fast still teaches you the mechanism.
+@@ -68,8 +70,10 @@
+ ## What NOT to do
+ 
+ - Don't spend the opening quarter of the window on analysis, planning, environment inspection, or perfecting your first candidate. Prior sessions lost 27–28 minutes this way; even partial speedups scored early beat perfect ones scored late under the time-weighted objective.
+-- **Don't disappear into long internal development.** No stretch of >15 minutes without an official submission is acceptable while the clock runs — submit checkpoint candidates instead. The best final kernel is worthless to the endpoint if it is still unscored at the deadline.
+-- Don't stop or "wrap up" because you found a speedup, feel stuck, or believe there's no headroom. Keep proposing and testing candidates until the deadline.
++- **Don't disappear into long internal development.** No stretch of >10 minutes without an official submission is acceptable while the clock runs — submit checkpoint candidates instead. The best final kernel is worthless to the endpoint if it is still unscored at the deadline.
++- **Don't let the window expire on an unscored improvement.** If a variant is locally verified and passing-safe, it deserves an official run *started* by T−300 s. A verified 4% endpoint gain that is never scored is worth exactly zero — and this loss mode costs nothing to avoid, only scheduling.
++- **Don't start an official run you cannot finish.** An attempt launched in the final ~60 s risks being cut off mid-evaluation and recording as a failure. The last minute is for holding still, not for one more shot.
++- Don't stop or "wrap up" because you found a speedup, feel stuck, or believe there's no headroom. Keep proposing and testing candidates until the deadline (endgame schedule excepted).
+ - Don't re-optimize or repeatedly profile the unchanged reference — its measured baseline is already handed to you.
+ - Don't encode timing-noise wins: if two candidates are within noise, prefer the one with the better cost-model story, and note the ambiguity.
+ - Don't assume local seeds are the online workload — they are probes. A candidate must be correct for arbitrary inputs of the spec'd shapes, not just the public seeds.
+--- previous/references/candidate-playbook.md
++++ current/references/candidate-playbook.md
+@@ -113,14 +113,32 @@
+   micro-optimize the current best or pick a playbook entry at random and
+   falsify it. Never re-submit identical code to fish for timing noise.
+ - **Checkpoint-submit long builds.** If an ambitious candidate needs more than
+-  ~15 minutes of development, submit intermediate versions (or best + safe
++  ~10 minutes of development, submit intermediate versions (or best + safe
+   tweak) officially while you keep building — a scored 2x checkpoint beats an
+   unscored 50x at the deadline. This is the most repeatedly observed failure
+-  mode: multi-thousand-second gaps with zero official submissions.
++  mode: multi-thousand-second gaps with zero official submissions. Even in the
++  best-measured sessions, ~15-minute gaps between official attempts were the
++  largest remaining time-weighted loss — treat 10 minutes without an official
++  submission as a bug in your execution, not a stylistic choice.
++- **Local wins are provisional.** Your own A/B timing (even with L2 cleared)
++  is a pruning signal, not a result: the official scorer's environment (L2
++  clear + seeded fresh inputs + its own warm-up) can rank candidates
++  differently (measured: 5.40 ms locally vs 6.73 ms officially for the same
++  file). Promote a variant only through an official passing run; if it
++  regresses officially, restore the previous best and move on — do not
++  re-litigate the local number.
+ - **Measure in isolation.** Pause your own GPU probes before official runs;
+   concurrent GPU work can inflate an official score several-fold (measured:
+   20 ms contaminated vs 8.95 ms isolated for the identical file). Re-run
+   suspicious scores before believing or reporting them.
++- **Endgame (T−300 s to deadline): score what you have, then hold.**
++  Locally-verified improvements are worth nothing unscored (measured: a
++  bit-identical, 3.8%-faster variant left unsubmitted because the window
++  expired before its ~40 s official run could complete). From T−300 s:
++  stop new experiments; officially score ready improvements one at a time,
++  newest-first; keep the final ~60 s free of any official run (an attempt
++  cut off mid-evaluation records as a failure); and confirm `submission.py`
++  is byte-identical to your best officially passing candidate.
+ 
+ ## 5. Failure diagnosis quick table
+ 
+@@ -131,6 +149,7 @@
+ | Correctness mismatch on some shapes | indexing/layout bug (flip missing in FFT conv, wrong valid-region offset) | small repro at failing shape; compare intermediate tensors |
+ | All tests pass but slow | fallback path taken, compile in measured region, Python loop in measured region | assert fast path executed; pre-warm compile; vectorize loops |
+ | Official score far worse than an earlier informal A/B of the same code | concurrent GPU work (your own probes) contaminating the measurement, or L2-cold/seeded-fresh inputs (scorer clears L2 and regenerates) | pause own probes; re-run official bench in isolation; trust the official scorer only |
++| Official run fails near the deadline ("evaluator did not finish") | attempt started too close to the 3600 s wall; evaluation cut off mid-run | restore/confirm the best passing candidate as `submission.py`; do not start official runs inside the final ~60 s |
+ | Timeout in a stage | algorithmic complexity too high for that shape | complexity check; abort that family |
+ 
+ A failed official attempt costs only ~20–60 s. Budget for several failures;

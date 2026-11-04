@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "task_id": "research-writing",
+  "task_family": "Evidence-grounded report writing",
+  "role": "executor",
+  "executor_budget_seconds": 600,
+  "adapter": null,
+  "evaluator": {},
+  "files": {
+    "brief.md": "e24c96cbc06025f02f4f665266b85eb3cf305b1f5acd207f6801a3514076acb9",
+    "platform-contract.md": "c9916a5b404c8eed9db324127d724d6190baaf6295b512f27870cfe578e5c75e",
+    "TASK.md": "f3c106216d18d4c3fab70920869fe4f61e1c04dc2794fc31f60f79ddf9485e1d"
+  },
+  "isolation": "allowlist_copy_only_not_os_sandbox",
+  "task_skill_present": false,
+  "meta_skill_present": false,
+  "task_input_kind": "public_contract_default"
+}

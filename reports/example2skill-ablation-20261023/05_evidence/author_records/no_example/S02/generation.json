@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "stage": 2,
+  "arm": "no_example",
+  "task_id": "conv2d_v2",
+  "mode": "task-skill (meta Skill M fixed; evolving object is the task Skill S)",
+  "generated": {
+    "generated/gpu-kernel-opt/SKILL.md": "see sha below",
+    "generated/gpu-kernel-opt/references/candidate-playbook.md": "see sha below"
+  },
+  "inputs_used": [
+    "TASK.md",
+    "protocol.json",
+    "platform-contract.md",
+    "meta-skill/SKILL.md (+ references)",
+    "ref/conv2d_py/{task.py,task.yml,reference.py,submission.py}",
+    "history/round-00: stage.json, repeat-summary.json, skill.diff, skill-freeze.json, author/changes.json, executions/repeat-{00,01}/{result.json,auc/events.json,attempts/*/{event,response,score}.json,final/submission.py}"
+  ],
+  "inputs_excluded_from_skill": [
+    "round-00 final submissions and attempt code (inspected for diagnosis only; no code or task-specific constants copied into the Skill)",
+    "author records and history manifests",
+    "no example artifact exists in this arm"
+  ],
+  "revision_summary": "Stage-2 revision targeting the single dominant round-00 gap: wall-clock misallocation (late first scored attempt in both repeats; ~1650 s idle tail in repeat-01). Added an explicit time-budgeted milestone schedule and anti-idle/anti-stop cadence rules to SKILL.md; promoted FFT-class algorithmic reformulation to an early ladder tier in the playbook; noted that failed official attempts are cheap (~20-60 s). Legality rules, bench protocol and deliverables unchanged.",
+  "gpu_work_executed_by_author": false,
+  "status": "draft_unverified (revision authored; verification awaits stage-2 independent executor repeats)",
+  "unverified_capabilities": [
+    "Whether the milestone schedule actually shifts first-attempt timing and end-of-window persistence in fresh executors.",
+    "Whether earlier FFT-family candidates help or hurt on other operators/GPUs.",
+    "Cross-operator and cross-GPU transfer generally untested (training task is conv2d_v2 only)."
+  ]
+}

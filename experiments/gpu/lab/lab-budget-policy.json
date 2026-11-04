@@ -1,0 +1,21 @@
+{
+  "recorded_date": "2026-10-19",
+  "timezone": "Asia/Shanghai",
+  "currency": "USD",
+  "monthly_total_limit": 1000,
+  "planned_stop_new_calls_at": 900,
+  "reserve": 100,
+  "scope": "all account usage, including calls outside this project",
+  "daily_preference": "Prefer stronger available models when the remaining budget supports them",
+  "experiment_policy": "Validate a small sample before a long experiment",
+  "require_before_paid_runs": [
+    "current calendar-month account spending",
+    "provider-specific model prices",
+    "bounded input/output token estimate and number of calls",
+    "allowance for concurrent requests and delayed billing"
+  ],
+  "if_billing_unknown": "Do not automatically start long paid experiments",
+  "server_side_monthly_quota_configured": false,
+  "runtime_budget_gateway_installed": false,
+  "historical_frozen_experiment_models_changed": false
+}

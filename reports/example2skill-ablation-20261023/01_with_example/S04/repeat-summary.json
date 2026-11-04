@@ -1,0 +1,251 @@
+{
+  "stage": 4,
+  "n": 2,
+  "objective": {
+    "n": 2,
+    "mean": -5.51799646359766,
+    "median": -5.51799646359766,
+    "sample_stdev": 0.03438017659501442,
+    "iqr": 0.024310456008725723,
+    "min": -5.542306919606386,
+    "max": -5.493686007588934,
+    "inferential_claim": "none; independent replication and design are required"
+  },
+  "final_best_latency_s": {
+    "n": 2,
+    "mean": 0.005163743187219669,
+    "median": 0.005163743187219669,
+    "sample_stdev": 7.827457806471348e-05,
+    "iqr": 5.534848494407468e-05,
+    "min": 0.005108394702275594,
+    "max": 0.005219091672163743,
+    "inferential_claim": "none; independent replication and design are required"
+  },
+  "independent_acceptance_passes": 2,
+  "author_history_stages_available": 3,
+  "skill_files": {
+    "SKILL.md": "6759b0718b543b052346d2247980e925e9295b0f429f32b0bc36b05d8ebebef4",
+    "references/evaluation.md": "6be654af0822650a2503cd3d02c7f21cc6ca8eabc05fcdb08c55dfaca012d68d",
+    "references/conv2d-fft-example.md": "e7890094eea0f277a3e61fa4dfea8cbf167ae8c25a58a737f9496b6cadc67f62"
+  },
+  "results": [
+    {
+      "task_id": "conv2d_v2",
+      "auc": {
+        "budget_s": 3600.0,
+        "baseline_s": 2.9354580891927085,
+        "auc_s2": 2712.853222218884,
+        "mean_best_latency_s": 0.7535703395052457,
+        "normalized_auc": 0.25671302965612697,
+        "final_best_latency_s": 0.005108394702275594,
+        "first_improvement_s": 919.5022035618313,
+        "curve": [
+          {
+            "t_s": 0.0,
+            "latency_s": 2.9354580891927085,
+            "source": "reference_baseline"
+          },
+          {
+            "t_s": 919.5022035618313,
+            "latency_s": 0.005108394702275594,
+            "submission_sha256": "5a73cb4989a222e0217b6cbf7ef8d7a0448273b516fb07c0a0df6b21efb2cfcc",
+            "attempt_id": "54fa7ffd322444bfb5551171ceae8d90"
+          },
+          {
+            "t_s": 3600.0,
+            "latency_s": 0.005108394702275594,
+            "source": "end_of_fixed_horizon"
+          }
+        ],
+        "attempts": [
+          {
+            "attempt_id": "54fa7ffd322444bfb5551171ceae8d90",
+            "sequence": 0,
+            "started_s": 870.1340696681291,
+            "submission_sha256": "5a73cb4989a222e0217b6cbf7ef8d7a0448273b516fb07c0a0df6b21efb2cfcc",
+            "status": "passed",
+            "latency_s": 0.005108394702275594,
+            "completed_s": 919.5022035618313,
+            "within_budget": true,
+            "counted": true,
+            "new_record": true
+          },
+          {
+            "attempt_id": "9902ea1b28054863a58209b0bb25c82e",
+            "sequence": 1,
+            "started_s": 3150.33242308069,
+            "submission_sha256": "b7de569590a02919c71c98baf095a58ced1c68520cd1ca1ee46889c37373b77d",
+            "status": "passed",
+            "latency_s": 0.2620829060872396,
+            "completed_s": 3194.6355169741437,
+            "within_budget": true,
+            "counted": true,
+            "new_record": false
+          },
+          {
+            "attempt_id": "22d33496da444f789f1f4c2802158b7b",
+            "sequence": 2,
+            "started_s": 3501.0078006447293,
+            "submission_sha256": "fee1e74d1a8ea52d2721e4d5be4c4773d597920fc18ab41a57944d4c64c3f746",
+            "status": "failed",
+            "error": "RuntimeError: evaluator did not finish: /data/sunjh/example2skill/cumulative-v6-20261020/training/round-03/executions/repeat-00/auc/attempts/22d33496da444f789f1f4c2802158b7b/evaluation-run/receipt.json",
+            "completed_s": 3600.081278528087,
+            "within_budget": false,
+            "counted": false,
+            "new_record": false
+          }
+        ]
+      },
+      "accepted_final_latency_s": 0.013565132904052734,
+      "selected_source": "best_in_budget",
+      "submission_sha256": "5a73cb4989a222e0217b6cbf7ef8d7a0448273b516fb07c0a0df6b21efb2cfcc",
+      "skill_files": {
+        "SKILL.md": "6759b0718b543b052346d2247980e925e9295b0f429f32b0bc36b05d8ebebef4",
+        "references/evaluation.md": "6be654af0822650a2503cd3d02c7f21cc6ca8eabc05fcdb08c55dfaca012d68d",
+        "references/conv2d-fft-example.md": "e7890094eea0f277a3e61fa4dfea8cbf167ae8c25a58a737f9496b6cadc67f62"
+      },
+      "final_acceptance_changes_auc": false,
+      "final_acceptance_error": null,
+      "agent_report_describes_selected_code": false,
+      "feedback_to_training": true,
+      "gpu_uuid": "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2",
+      "physical_gpu_index": 0,
+      "objective": {
+        "time_weighting": "linear",
+        "endpoint_weight": 0.5,
+        "weighted_normalized_linear_auc": 0.25671302965612697,
+        "mean_log_latency_ratio": -4.730880247618025,
+        "geometric_mean_latency_ratio": 0.008818704978148498,
+        "final_log_latency_ratio": -6.353733591594746,
+        "combined_log_objective": -5.542306919606386,
+        "combined_geometric_latency_ratio": 0.0039174790967760826,
+        "direction": "lower is better",
+        "status": "candidate_metric_not_legacy_score"
+      }
+    },
+    {
+      "task_id": "conv2d_v2",
+      "auc": {
+        "budget_s": 3600.0,
+        "baseline_s": 2.9596372292258524,
+        "auc_s2": 2787.3909357680236,
+        "mean_best_latency_s": 0.7742752599355621,
+        "normalized_auc": 0.2616115422152897,
+        "final_best_latency_s": 0.005219091672163743,
+        "first_improvement_s": 936.8154226192273,
+        "curve": [
+          {
+            "t_s": 0.0,
+            "latency_s": 2.9596372292258524,
+            "source": "reference_baseline"
+          },
+          {
+            "t_s": 936.8154226192273,
+            "latency_s": 0.005702451229095459,
+            "submission_sha256": "5ff0d41ddd99a25e81a9aff76030b53f4626e6dbc260ef3014bb07ea413996ea",
+            "attempt_id": "6d995db933ac4e8c8e6db74641ac84e1"
+          },
+          {
+            "t_s": 2711.332155897282,
+            "latency_s": 0.005219091672163743,
+            "submission_sha256": "17353f114afd4d90a0f561304c4bebf77d6b8c32b713e054d4a0feb681a59142",
+            "attempt_id": "da5ea19f6a064db2a4a445e7c29a2d55"
+          },
+          {
+            "t_s": 3600.0,
+            "latency_s": 0.005219091672163743,
+            "source": "end_of_fixed_horizon"
+          }
+        ],
+        "attempts": [
+          {
+            "attempt_id": "f19ecc6c9a1749629e1bcb3936e5fb55",
+            "sequence": 0,
+            "started_s": 682.3092445470393,
+            "submission_sha256": "804e3dc9b6417d56ce3ac3818d30225e0400854ec0f43f79ff3ee6d700cc7a6a",
+            "status": "passed",
+            "latency_s": 3.0433597523082385,
+            "completed_s": 819.499711511191,
+            "within_budget": true,
+            "counted": true,
+            "new_record": false
+          },
+          {
+            "attempt_id": "6d995db933ac4e8c8e6db74641ac84e1",
+            "sequence": 1,
+            "started_s": 890.5135224913247,
+            "submission_sha256": "5ff0d41ddd99a25e81a9aff76030b53f4626e6dbc260ef3014bb07ea413996ea",
+            "status": "passed",
+            "latency_s": 0.005702451229095459,
+            "completed_s": 936.8154226192273,
+            "within_budget": true,
+            "counted": true,
+            "new_record": true
+          },
+          {
+            "attempt_id": "da5ea19f6a064db2a4a445e7c29a2d55",
+            "sequence": 2,
+            "started_s": 2641.0321217551827,
+            "submission_sha256": "17353f114afd4d90a0f561304c4bebf77d6b8c32b713e054d4a0feb681a59142",
+            "status": "passed",
+            "latency_s": 0.005219091672163743,
+            "completed_s": 2711.332155897282,
+            "within_budget": true,
+            "counted": true,
+            "new_record": true
+          },
+          {
+            "attempt_id": "fa79686923624bd0a9de8ce0917e26bd",
+            "sequence": 3,
+            "started_s": 3082.9740855833516,
+            "submission_sha256": "0a1082d2797a7c6fd2a88edc7f845da391c07ca841f16e76986ba0be3252c6b7",
+            "status": "passed",
+            "latency_s": 0.006049382359640939,
+            "completed_s": 3234.438280516304,
+            "within_budget": true,
+            "counted": true,
+            "new_record": false
+          },
+          {
+            "attempt_id": "bd1d267f900344aa9b1a8006559aed16",
+            "sequence": 4,
+            "started_s": 3296.617346036248,
+            "submission_sha256": "1b62c5e5f3cd28bf3358d5c3dc652dedf4d851557800773cdc7fc7c44f124f90",
+            "status": "passed",
+            "latency_s": 0.0072343680113554,
+            "completed_s": 3458.345779719297,
+            "within_budget": true,
+            "counted": true,
+            "new_record": false
+          }
+        ]
+      },
+      "accepted_final_latency_s": 0.005218918418884277,
+      "selected_source": "best_in_budget",
+      "submission_sha256": "17353f114afd4d90a0f561304c4bebf77d6b8c32b713e054d4a0feb681a59142",
+      "skill_files": {
+        "SKILL.md": "6759b0718b543b052346d2247980e925e9295b0f429f32b0bc36b05d8ebebef4",
+        "references/evaluation.md": "6be654af0822650a2503cd3d02c7f21cc6ca8eabc05fcdb08c55dfaca012d68d",
+        "references/conv2d-fft-example.md": "e7890094eea0f277a3e61fa4dfea8cbf167ae8c25a58a737f9496b6cadc67f62"
+      },
+      "final_acceptance_changes_auc": false,
+      "final_acceptance_error": null,
+      "agent_report_describes_selected_code": false,
+      "feedback_to_training": true,
+      "gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+      "physical_gpu_index": 1,
+      "objective": {
+        "time_weighting": "linear",
+        "endpoint_weight": 0.5,
+        "weighted_normalized_linear_auc": 0.26161154221528976,
+        "mean_log_latency_ratio": -4.646873410653702,
+        "geometric_mean_latency_ratio": 0.009591543917029422,
+        "final_log_latency_ratio": -6.340498604524167,
+        "combined_log_objective": -5.493686007588934,
+        "combined_geometric_latency_ratio": 0.004112656916671876,
+        "direction": "lower is better",
+        "status": "candidate_metric_not_legacy_score"
+      }
+    }
+  ]
+}

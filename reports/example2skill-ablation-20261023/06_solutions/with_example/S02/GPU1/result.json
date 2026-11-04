@@ -1,0 +1,118 @@
+{
+  "task_id": "conv2d_v2",
+  "auc": {
+    "budget_s": 3600.0,
+    "baseline_s": 2.959630126953125,
+    "auc_s2": 1855.0428551322675,
+    "mean_best_latency_s": 0.5152896819811854,
+    "normalized_auc": 0.17410610781681188,
+    "final_best_latency_s": 0.006248448053995768,
+    "first_improvement_s": 619.7124625197612,
+    "curve": [
+      {
+        "t_s": 0.0,
+        "latency_s": 2.959630126953125,
+        "source": "reference_baseline"
+      },
+      {
+        "t_s": 619.7124625197612,
+        "latency_s": 0.007360716819763183,
+        "submission_sha256": "f3881aef1a419b0a82bb25bc59e202367a685f36aee554ec2fa4e6231b26e74b",
+        "attempt_id": "24b2f983ae23426988681f687134256d"
+      },
+      {
+        "t_s": 1895.3975409669802,
+        "latency_s": 0.007187114556630452,
+        "submission_sha256": "1fc5f8aae7827996406a918f7fc19bc4ac6e583aa63b374f684b3741ec0c9b3a",
+        "attempt_id": "076e2a4ec12a41f889a8ebba0d5cc31e"
+      },
+      {
+        "t_s": 2835.139692591969,
+        "latency_s": 0.006248448053995768,
+        "submission_sha256": "dad5b60eb33759c4efd3f4d2a121444fd544286507046a5349e162c1533e62ad",
+        "attempt_id": "438e398d2cab447981dd0ee99bb1b19e"
+      },
+      {
+        "t_s": 3600.0,
+        "latency_s": 0.006248448053995768,
+        "source": "end_of_fixed_horizon"
+      }
+    ],
+    "attempts": [
+      {
+        "attempt_id": "43ecc40de2504121ba017a15fe6aa7b9",
+        "sequence": 0,
+        "started_s": 228.53335213381797,
+        "submission_sha256": "2d676f3fc41423163b9a4722516f119c34d921693004ab84f0efc6eabb42582f",
+        "status": "passed",
+        "latency_s": 3.03597900390625,
+        "completed_s": 324.9235712457448,
+        "within_budget": true,
+        "counted": true,
+        "new_record": false
+      },
+      {
+        "attempt_id": "24b2f983ae23426988681f687134256d",
+        "sequence": 1,
+        "started_s": 573.4859299701639,
+        "submission_sha256": "f3881aef1a419b0a82bb25bc59e202367a685f36aee554ec2fa4e6231b26e74b",
+        "status": "passed",
+        "latency_s": 0.007360716819763183,
+        "completed_s": 619.7124625197612,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      },
+      {
+        "attempt_id": "076e2a4ec12a41f889a8ebba0d5cc31e",
+        "sequence": 2,
+        "started_s": 1854.7313348688185,
+        "submission_sha256": "1fc5f8aae7827996406a918f7fc19bc4ac6e583aa63b374f684b3741ec0c9b3a",
+        "status": "passed",
+        "latency_s": 0.007187114556630452,
+        "completed_s": 1895.3975409669802,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      },
+      {
+        "attempt_id": "438e398d2cab447981dd0ee99bb1b19e",
+        "sequence": 3,
+        "started_s": 2794.849220918026,
+        "submission_sha256": "dad5b60eb33759c4efd3f4d2a121444fd544286507046a5349e162c1533e62ad",
+        "status": "passed",
+        "latency_s": 0.006248448053995768,
+        "completed_s": 2835.139692591969,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      }
+    ]
+  },
+  "accepted_final_latency_s": 0.00624776538213094,
+  "selected_source": "best_in_budget",
+  "submission_sha256": "dad5b60eb33759c4efd3f4d2a121444fd544286507046a5349e162c1533e62ad",
+  "skill_files": {
+    "SKILL.md": "40452b8ff82f13f5b4419f10fa417aa725cdc2ee2918f281cf313cdc7cea2416",
+    "references/evaluation.md": "6be654af0822650a2503cd3d02c7f21cc6ca8eabc05fcdb08c55dfaca012d68d",
+    "references/conv2d-fft-example.md": "e7890094eea0f277a3e61fa4dfea8cbf167ae8c25a58a737f9496b6cadc67f62"
+  },
+  "final_acceptance_changes_auc": false,
+  "final_acceptance_error": null,
+  "agent_report_describes_selected_code": true,
+  "feedback_to_training": true,
+  "gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+  "physical_gpu_index": 1,
+  "objective": {
+    "time_weighting": "linear",
+    "endpoint_weight": 0.5,
+    "weighted_normalized_linear_auc": 0.17410610781681188,
+    "mean_log_latency_ratio": -5.005419379676507,
+    "geometric_mean_latency_ratio": 0.006701530273218177,
+    "final_log_latency_ratio": -6.160486460846623,
+    "combined_log_objective": -5.582952920261565,
+    "combined_geometric_latency_ratio": 0.0037614418653474455,
+    "direction": "lower is better",
+    "status": "candidate_metric_not_legacy_score"
+  }
+}

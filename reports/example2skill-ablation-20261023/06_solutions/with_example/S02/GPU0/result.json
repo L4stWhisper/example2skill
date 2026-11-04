@@ -1,0 +1,70 @@
+{
+  "task_id": "conv2d_v2",
+  "auc": {
+    "budget_s": 3600.0,
+    "baseline_s": 2.9702608235677084,
+    "auc_s2": 4070.517490000732,
+    "mean_best_latency_s": 1.130699302777981,
+    "normalized_auc": 0.38067340544856576,
+    "final_best_latency_s": 0.02638675554175126,
+    "first_improvement_s": 1350.439957072027,
+    "curve": [
+      {
+        "t_s": 0.0,
+        "latency_s": 2.9702608235677084,
+        "source": "reference_baseline"
+      },
+      {
+        "t_s": 1350.439957072027,
+        "latency_s": 0.02638675554175126,
+        "submission_sha256": "00ef31ac8342e28f6ed9d4d1ece3b220cd035dfc6b5e618a18d0ac68ecf9eb95",
+        "attempt_id": "f233217b2c454ad2a5d86998d152c419"
+      },
+      {
+        "t_s": 3600.0,
+        "latency_s": 0.02638675554175126,
+        "source": "end_of_fixed_horizon"
+      }
+    ],
+    "attempts": [
+      {
+        "attempt_id": "f233217b2c454ad2a5d86998d152c419",
+        "sequence": 0,
+        "started_s": 1194.8534441678785,
+        "submission_sha256": "00ef31ac8342e28f6ed9d4d1ece3b220cd035dfc6b5e618a18d0ac68ecf9eb95",
+        "status": "passed",
+        "latency_s": 0.02638675554175126,
+        "completed_s": 1350.439957072027,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      }
+    ]
+  },
+  "accepted_final_latency_s": 0.010194944063822427,
+  "selected_source": "best_in_budget",
+  "submission_sha256": "00ef31ac8342e28f6ed9d4d1ece3b220cd035dfc6b5e618a18d0ac68ecf9eb95",
+  "skill_files": {
+    "SKILL.md": "40452b8ff82f13f5b4419f10fa417aa725cdc2ee2918f281cf313cdc7cea2416",
+    "references/evaluation.md": "6be654af0822650a2503cd3d02c7f21cc6ca8eabc05fcdb08c55dfaca012d68d",
+    "references/conv2d-fft-example.md": "e7890094eea0f277a3e61fa4dfea8cbf167ae8c25a58a737f9496b6cadc67f62"
+  },
+  "final_acceptance_changes_auc": false,
+  "final_acceptance_error": null,
+  "agent_report_describes_selected_code": false,
+  "feedback_to_training": true,
+  "gpu_uuid": "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2",
+  "physical_gpu_index": 0,
+  "objective": {
+    "time_weighting": "linear",
+    "endpoint_weight": 0.5,
+    "weighted_normalized_linear_auc": 0.38067340544856576,
+    "mean_log_latency_ratio": -2.9516370138481527,
+    "geometric_mean_latency_ratio": 0.05225409521708136,
+    "final_log_latency_ratio": -4.723542847081754,
+    "combined_log_objective": -3.8375899304649534,
+    "combined_geometric_latency_ratio": 0.021545464891162505,
+    "direction": "lower is better",
+    "status": "candidate_metric_not_legacy_score"
+  }
+}

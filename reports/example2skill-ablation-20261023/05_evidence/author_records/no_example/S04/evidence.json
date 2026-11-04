@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "stage": 4,
+  "evidence_cards": [
+    {
+      "id": "EV-30",
+      "location": "history/round-02/executions/repeat-00/result.json (auc.attempts)",
+      "observation": "Repeat-00 made its first official attempt at 1125.7 s (passed at 1169.1 s, latency 0.205 s) and a second at 1562.6–1649.2 s (2.93 s, no record), then ZERO attempts from 1649 s to the 3600 s deadline — ~1950 s tail with no submissions; 2 attempts in the whole hour; normalized AUC 0.372.",
+      "hypothesis_mechanism": "The executor banked a keeper just after the 15-min boundary, then spent the rest of the window in unscored internal work (or stopped producing submittable code) — 'busy but unscored' dead time that the stage-3 no-idle rule did not prevent because it targeted idle time, not unscored development.",
+      "transferable_decision": "Maintain official submission cadence via checkpoint submissions during long builds; no >15 min stretch without an official attempt.",
+      "applicability": "Any operator/GPU; strongest when the ambitious candidate family needs long development.",
+      "counterexample_exit": "If checkpoint versions cannot pass the full pipeline (e.g. mid-refactor broken code), submit the last passing best + a safe tweak instead; if even that is impossible, the rule degrades to recording the gap explicitly.",
+      "verifiable_prediction": "Round-03 attempt timelines show no >900 s gap without an official submission.",
+      "evidence_class": "measured_now"
+    },
+    {
+      "id": "EV-31",
+      "location": "history/round-02/executions/repeat-01/result.json (auc.attempts) + final/report.md",
+      "observation": "Repeat-01's first keeper passed at 736.1 s (12.3 min — 15-minute rule satisfied; 24.6 ms), then no attempts until 2733.3 s (~2000 s development gap), then 3 successive records (20.0 ms → 8.9 ms → 5.73 ms) in the final 15 minutes; normalized AUC 0.211, final 0.0057 s.",
+      "hypothesis_mechanism": "The executor followed the early-keeper rule but interpreted the middle of the window as free development time; had the same final kernel been checkpoint-submitted ~30 min earlier, the time-weighted component would have improved substantially.",
+      "transferable_decision": "Checkpoint-submit intermediate versions of the ambitious candidate at regular intervals while building it.",
+      "applicability": "General.",
+      "counterexample_exit": "If a checkpoint costs large compile time per submission, lengthen the interval but keep it bounded (~15 min).",
+      "verifiable_prediction": "Round-03 curves contain more than 2–4 scored attempts spread across the window.",
+      "evidence_class": "measured_now"
+    },
+    {
+      "id": "EV-32",
+      "location": "history/round-02/repeat-summary.json + round-02/executions/repeat-00/result.json",
+      "observation": "Repeat-00 first scored at 1169 s vs repeat-01 at 736 s; repeat-00 normalized AUC 0.372 vs repeat-01 0.211, and repeat-00's final latency (0.205 s) was 36x worse than repeat-01's (0.0057 s).",
+      "hypothesis_mechanism": "Early first keeper plus continued cadence dominates; a late first keeper compounds with worse endpoint because less scored iteration time remains.",
+      "transferable_decision": "Keep the 15-minute rule unchanged (it worked where followed) and extend cadence to the whole window.",
+      "applicability": "General.",
+      "counterexample_exit": "If the contract files for a new operator are genuinely large, the reading cap can stretch, but the first-keeper deadline is unchanged.",
+      "verifiable_prediction": "Unchanged from stage 3; round-02 confirms compliance is achievable (repeat-01).",
+      "evidence_class": "measured_now"
+    },
+    {
+      "id": "EV-33",
+      "location": "history/round-02/executions/repeat-00/final/submission.py (docstring) vs repeat-01/final/report.md",
+      "observation": "Repeat-00's final submission is float64 blocked FFT (docstring: blocking chosen so 'accuracy does not degrade with the reduction length'), final 0.205 s. Repeat-01 measured at the ranked shape (R=131072): blocked fp32 FFT worst error/tolerance ratio 0.68, 0 violating elements of 6.48M; float64 correct but 1.4–1.7x slower; kept fp32, final 0.0057 s.",
+      "hypothesis_mechanism": "The stage-3 rule 'default to float64 for long-reduction reformulations' pushed one executor to float64 (or at least failed to encourage the fp32 probe), while the executor that probed found fp32 admissible and gained a 36x endpoint. Precision on long reductions is decided by a per-shape probe, not a default — both failure directions exist (round-01: naive fp32 failed 2–400x outside tolerance; round-02: blocked fp32 inside tolerance).",
+      "transferable_decision": "Probe-first procedure: measure error/tolerance ratio at the ranked shape, cheap dtype (fp32) first, escalate to float64 only on probe failure, blocking as the accuracy-preserving fallback.",
+      "applicability": "Any reduction-heavy reformulation; the specific admissible dtype varies with operator, shape and blocking.",
+      "counterexample_exit": "If the fp32 probe fails, escalate to float64 immediately — the round-01 failures show naive fp32 can be far outside tolerance on long reductions.",
+      "verifiable_prediction": "Round-03 executors document a measured precision probe rather than a dtype default, and do not stall on float64 when fp32 passes.",
+      "evidence_class": "measured_now"
+    },
+    {
+      "id": "EV-34",
+      "location": "history/round-02/executions/repeat-01/final/report.md (results table + micro-optimization section)",
+      "observation": "c002 scored 20.03 ms while the executor's own GPU probes ran concurrently; an isolated re-run of the identical file scored 8.95 ms (2.2x distortion). The final 5.73 ms came partly from layout micro-optimization: using the kernel spectrum as a free permuted view (removed a 2.8 ms copy) and transposing block spectra for the contraction.",
+      "hypothesis_mechanism": "Official scores are distorted by the executor's own concurrent GPU work; and once a spectral/GEMM candidate is mature, copy-avoiding permuted views are among the cheapest large wins.",
+      "transferable_decision": "Pause own GPU work before every official bench run and re-run suspicious scores; check for view-instead-of-copy layout choices in the micro-optimization rung.",
+      "applicability": "Any measured-candidate workflow on a shared-by-yourself GPU.",
+      "counterexample_exit": "If isolation changes nothing, the discrepancy was L2-cold/seeded-fresh inputs (scorer behavior) — trust the official scorer either way.",
+      "verifiable_prediction": "Round-03 official scores are consistent across repeats of the same code; micro-optimization pass checks materialization-avoidance.",
+      "evidence_class": "measured_now"
+    },
+    {
+      "id": "EV-01-through-EV-10",
+      "location": "history/round-00..round-02: all six executions' result.json / response.json",
+      "observation": "Across all six executions (stages 1–3): zero legality violations, zero evaluator modifications, all submissions passed the full pipeline or failed cleanly, all final acceptances passed, static precheck (incl. 'stream' substring) never tripped.",
+      "hypothesis_mechanism": "The hard-rules section is understood and followed; no change needed.",
+      "transferable_decision": "Keep hard rules, bench command, deliverable contract unchanged; do not encode removed 120s/300s/30s caps.",
+      "applicability": "All operators/devices.",
+      "counterexample_exit": "Any new precheck/legality failure in round-03 would reopen this card.",
+      "verifiable_prediction": "Continued clean compliance.",
+      "evidence_class": "measured_now"
+    }
+  ]
+}

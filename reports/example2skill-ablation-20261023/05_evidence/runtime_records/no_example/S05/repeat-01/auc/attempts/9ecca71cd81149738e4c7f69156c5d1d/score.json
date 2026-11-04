@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "started_at_utc": "2026-10-21T12:24:07.192549+00:00",
+  "episode_sha256": "029748d6ca1a5a057a2349387295285617faaba46392eb0d1920c60900e2951a",
+  "submission_sha256": "1e51e6cc2187cb32ca24aab8b8712ed46ac999e55ddb22fae78e7a90c85838c0",
+  "device": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+  "requested_repeats": 1,
+  "runs": [
+    {
+      "problem": "conv2d_v2",
+      "submission": "/data/sunjh/example2skill/cumulative-no-example-v1-20261021/training/round-04/executions/repeat-01/auc/attempts/9ecca71cd81149738e4c7f69156c5d1d/evaluation-work/submission.py",
+      "mode": "leaderboard",
+      "specs": [
+        "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252"
+      ],
+      "device": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+      "secret_seed": null,
+      "workdir": "/data/sunjh/example2skill/cumulative-no-example-v1-20261021/training/round-04/executions/repeat-01/auc/attempts/9ecca71cd81149738e4c7f69156c5d1d/evaluation-work/runs/conv2d_v2-leaderboard-GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a-1792585448-7ca74567e7a34c439e8cbdfd4f570338-0",
+      "wall_s": 7.72,
+      "command": "/opt/venv/bin/python _driver.py --mode test --spec spec.txt --out out.txt --device GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a --timeout 180.0 --python /opt/venv/bin/python --precompile",
+      "stages": [
+        {
+          "mode": "test",
+          "rc": 112,
+          "timed_out": false,
+          "wall_s": 3.712,
+          "check": "fail",
+          "kv": {
+            "test-count": "5",
+            "test.0.spec": "size: 32; kernelsize: 4; channels: 16; batch: 1; seed: 4242",
+            "test.0.status": "fail",
+            "test.0.error": "mismatch found! custom implementation doesn't match reference: Number of mismatched elements: 1848 ERROR AT (0, 0, 0, 10): 1.0024813413619995 0.9994728565216064 ERROR AT (0, 0, 0, 12): -0.396500825881958 -0.3927226662635803 ERROR AT (0, 0, 0, 18): 0.9007083773612976 0.8976171016693115 ERROR AT (0, 0, 0, 25): 3.4691710472106934 3.4761440753936768 ERROR AT (0, 0, 0, 27): 7.0999555587768555 7.091191291809082 ... and 1843 more mismatched elements.",
+            "test.1.spec": "size: 32; kernelsize: 4; channels: 16; batch: 2; seed: 5236",
+            "test.1.status": "fail",
+            "test.1.error": "mismatch found! custom implementation doesn't match reference: Number of mismatched elements: 3651 ERROR AT (0, 0, 0, 5): 2.76863431930542 2.7759287357330322 ERROR AT (0, 0, 0, 9): -5.4214935302734375 -5.411501884460449 ERROR AT (0, 0, 0, 10): -0.27771008014678955 -0.28147634863853455 ERROR AT (0, 0, 0, 19): 2.216149091720581 2.2223293781280518 ERROR AT (0, 0, 1, 28): 0.015817463397979736 0.008309493772685528 ... and 3646 more mismatched elements.",
+            "test.2.spec": "size: 64; kernelsize: 4; channels: 32; batch: 1; seed: 1001",
+            "test.2.status": "fail",
+            "test.2.error": "mismatch found! custom implementation doesn't match reference: Number of mismatched elements: 17756 ERROR AT (0, 0, 0, 2): -0.954588770866394 -0.9615355730056763 ERROR AT (0, 0, 0, 3): -1.1033499240875244 -1.1066615581512451 ERROR AT (0, 0, 0, 10): -3.7709779739379883 -3.780066967010498 ERROR AT (0, 0, 0, 22): -12.32847785949707 -12.342966079711914 ERROR AT (0, 0, 0, 23): -1.8124027252197266 -1.8155415058135986 ... and 17751 more mismatched elements.",
+            "test.3.spec": "size: 64; kernelsize: 8; channels: 32; batch: 2; seed: 5531",
+            "test.3.status": "fail",
+            "test.3.error": "mismatch found! custom implementation doesn't match reference: Number of mismatched elements: 34544 ERROR AT (0, 0, 0, 3): -3.5134036540985107 -3.4936485290527344 ERROR AT (0, 0, 0, 8): 22.380287170410156 22.405250549316406 ERROR AT (0, 0, 0, 11): -7.187591552734375 -7.179340362548828 ERROR AT (0, 0, 0, 37): 8.072084426879883 8.100252151489258 ERROR AT (0, 0, 0, 43): -2.9562902450561523 -2.969271659851074 ... and 34539 more mismatched elements.",
+            "test.4.spec": "size: 128; kernelsize: 8; channels: 64; batch: 1; seed: 9173",
+            "test.4.status": "fail",
+            "test.4.error": "mismatch found! custom implementation doesn't match reference: Number of mismatched elements: 159737 ERROR AT (0, 0, 0, 4): 6.702758312225342 6.661951065063477 ERROR AT (0, 0, 0, 6): 3.893951654434204 3.8757786750793457 ERROR AT (0, 0, 0, 12): -4.125826358795166 -4.111043930053711 ERROR AT (0, 0, 0, 17): 4.778669834136963 4.771217346191406 ERROR AT (0, 0, 0, 19): 4.599687576293945 4.642173767089844 ... and 159732 more mismatched elements.",
+            "check": "fail"
+          },
+          "stdout": "",
+          "stderr": "",
+          "compile_rc": 0
+        }
+      ],
+      "score_s": null
+    }
+  ],
+  "samples_us": [],
+  "status": "failed",
+  "platform_submission": false,
+  "synthetic_secret_seed": null,
+  "environment": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-6.8.0-11-generic-x86_64-with-glibc2.39",
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "cudnn": 91002,
+    "assigned_gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+    "observed_gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+    "nvidia_smi": "0, GPU-ecfda71f-1263-b776-bdb8-058a83610ad2, NVIDIA A100-SXM4-80GB, 580.95.05, 81920 MiB, 900 MHz, 1593 MHz, 0 %\n1, GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a, NVIDIA A100-SXM4-80GB, 580.95.05, 81920 MiB, 900 MHz, 1593 MHz, 0 %",
+    "nvidia_smi_rc": 0,
+    "triton": "3.4.0"
+  },
+  "precheck": [],
+  "ranked_spec": "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252",
+  "error": "ValueError: Incomplete leaderboard pipeline",
+  "wall_seconds": 9.221129341050982,
+  "finished_at_utc": "2026-10-21T12:24:16.413678+00:00"
+}

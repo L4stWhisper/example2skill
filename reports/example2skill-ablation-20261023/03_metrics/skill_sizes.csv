@@ -1,0 +1,11 @@
+﻿arm,stage,markdown_files,characters,bytes,skill_path
+with_example,1,3,16777,16912,01_with_example/S01/gpu-kernel-opt/SKILL.md
+with_example,2,3,19109,19267,01_with_example/S02/gpu-kernel-opt/SKILL.md
+with_example,3,3,21955,22137,01_with_example/S03/gpu-kernel-opt/SKILL.md
+with_example,4,3,23917,24122,01_with_example/S04/gpu-kernel-opt/SKILL.md
+with_example,5,3,27865,28107,01_with_example/S05/gpu-kernel-opt/SKILL.md
+no_example,1,2,13435,13487,02_no_example/S01/gpu-kernel-opt/SKILL.md
+no_example,2,2,18515,18625,02_no_example/S02/gpu-kernel-opt/SKILL.md
+no_example,3,2,21498,21641,02_no_example/S03/gpu-kernel-opt/SKILL.md
+no_example,4,2,24528,24673,02_no_example/S04/gpu-kernel-opt/SKILL.md
+no_example,5,2,29132,29307,02_no_example/S05/gpu-kernel-opt/SKILL.md

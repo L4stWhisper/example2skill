@@ -1,0 +1,17 @@
+{
+  "files": {
+    "SKILL.md": "7f6ba3a2bc9b1bd57cecd34541126f7101a77d90a8d3afdf49cbeb53ab14dbc9",
+    "references/candidate-playbook.md": "465c5ebb6ef5dee7902a019cf61081bd1e870ae0e6220f654e30ab1606fd6c0b"
+  },
+  "meta_files": {
+    "meta-skill/agents/openai.yaml": "a0b6a16e20e94e34809e85f89417f6d90155e476f69b9e957128934d9b21a77f",
+    "meta-skill/references/anytime.md": "c2453fb9b225c95b95737ee77b4f5ec1780f5fd0bc4f786443c407e9f2fbc105",
+    "meta-skill/references/contracts.md": "33d6816b7f2fe7a6cc3f07dae46e24b683cef61c33991087e843889819cff6ff",
+    "meta-skill/references/gpu-instantiation.md": "8fa0d8778e6970ca0fd2bb30a516670ed855cadbc28f4cfa3f1498ad7cb7a9ec",
+    "meta-skill/references/iteration.md": "910a6fe590c0412f56f48d0e3e482a75f69a53db4fcfede4971d3906d87f507f",
+    "meta-skill/scripts/bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+    "meta-skill/scripts/prepare_episode.py": "ed9337f4db7a43a9efee1647774426bcecab90f8232499726ea1ce6f4cff30c6",
+    "meta-skill/SKILL.md": "e55d601370c0db2370e426fff7240a9b39ed826dd3620b9b3e1f14cb347650eb"
+  },
+  "frozen_at": 1792579822.4908226
+}

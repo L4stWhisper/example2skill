@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 3,
+  "evidence_cards": [
+    {
+      "id": "E1",
+      "source_location": "history/round-01/executions/repeat-00/result.json (auc.attempts: single attempt f233217b, started_s 1194.85, completed_s 1350.44) and history/round-01/executions/repeat-00/auc/auc.json curve",
+      "observation": "Repeat-00 made exactly one scored attempt in the whole 3600 s window; its best-latency curve is flat at 26.4 us from t=1350 s to the end; accepted_final_latency_s was 0.0102 (10.2 ms), i.e. the post-hoc acceptance harness found a much better number in the same session that was never scored.",
+      "classification": "measured_now (author inspection of executor artifacts)",
+      "hypothesized_mechanism": "Executor treated 'keep iterating' as local iteration; the objective (log-latency-endpoint, linear time weighting) only tracks scored leaderboard attempts, so unscored work contributes nothing.",
+      "transferable_decision": "Skill must convert 'keep iterating' into an explicit scoring-slot cadence with anti-idle triggers and the rule that local improvements count only once scored.",
+      "applicable_conditions": "Any timed-search objective whose score curve updates only on official scored runs.",
+      "counterexample_exit": "If a task's scoring pass cost approaches the window length, slot arithmetic degenerates; rule then reduces to 'score as early as correctness allows'.",
+      "verifiable_prediction": "Stage-3 executors produce multiple distinct scored attempts spread across the window instead of one early attempt plus unscored local work."
+    },
+    {
+      "id": "E2",
+      "source_location": "history/round-01/executions/repeat-00/result.json objective.combined_log_objective (-3.838) vs history/round-01/executions/repeat-01/result.json objective.combined_log_objective (-5.583); final_best 26.4 us vs 6.25 us; accepted 10.2 ms vs 6.25 us",
+      "observation": "Repeat-01 dominated the objective despite the counterfactual that repeat-00's accepted 10.2 ms snapshot, had it been scored, would have been the better final latency; repeat-01 won by scoring improvements at t=620, 1895, 2835 s.",
+      "classification": "measured_now",
+      "hypothesized_mechanism": "Time-weighted log-latency endpoint accumulates value from every earlier scored improvement; late or missing scored attempts cannot be recovered post hoc.",
+      "transferable_decision": "Bank each improvement on the leaderboard immediately; never defer scoring a passing improvement in hopes of a better one.",
+      "applicable_conditions": "Anytime objectives with time weighting.",
+      "counterexample_exit": "If scoring cost were so high that failed attempts dominate, banking every marginal candidate could waste slots — mitigated by the cheap local correctness check before scoring.",
+      "verifiable_prediction": "More banked improvements earlier correlates with better combined_log_objective in stage-3 runs."
+    },
+    {
+      "id": "E3",
+      "source_location": "history/round-01/executions/repeat-00/attempts/f233217b2c454ad2a5d86998d152c419/response.json, runs[0].wall_s = 151.4",
+      "observation": "One full scoring pass (test + benchmark + leaderboard) costs 151.4 s wall on this task family and card (A100-SXM4-80GB, torch 2.8.0+cu128).",
+      "classification": "measured_now",
+      "hypothesized_mechanism": "Leaderboard mode runs 19 timed iterations plus 5 tests and a benchmark stage; fixed overhead makes slot count the natural planning unit.",
+      "transferable_decision": "Executor should measure per-pass cost from its first validation run and plan ~10-15 slots for the hour; overlap candidate preparation with running passes.",
+      "applicable_conditions": "Same scorer pipeline; other tasks/cards need remeasuring (the Skill instructs measuring it, not assuming 151 s).",
+      "counterexample_exit": "Faster cards or fewer leaderboard iterations shrink pass cost; the ledger rule adapts because the executor measures it.",
+      "verifiable_prediction": "Executors that track slot capacity attempt more distinct candidates than stage-2 repeat-00's one."
+    },
+    {
+      "id": "E4",
+      "source_location": "history/round-01/executions/repeat-01/result.json auc.attempts: first attempt 43ecc40d at t=228.5 s passed at 3.036 ms (near baseline), then improvements at 620/1895/2835 s; zero duplicate submission_sha256 values across both round-01 repeats",
+      "observation": "Stage-2 rules were followed: no starter submission (starter sha 4eaddf70 absent from round-01 attempts), no duplicate submissions, first passing baseline early.",
+      "classification": "measured_now",
+      "hypothesized_mechanism": "The stage-2 rules addressed failure modes that no longer recurred; behavior stuck.",
+      "transferable_decision": "Keep those rules byte-equivalent; spend this round's single mechanism change on the cadence gap (E1-E3).",
+      "applicable_conditions": "Unchanged contract and scorer.",
+      "counterexample_exit": "If stage-3 runs reintroduce duplicate or starter submissions, the rules need stronger framing.",
+      "verifiable_prediction": "Stage-3 runs also avoid starter/duplicate scored submissions."
+    },
+    {
+      "id": "E5",
+      "source_location": "history/round-01/executions/repeat-00/final/submission.py and repeat-01/final/submission.py",
+      "observation": "Both final submissions are overlap-save FFT Conv2D with shape-keyed scratch buffers, in-call weight-spectrum rebuild, TF32 pinned off at import, and guarded fallback to F.conv2d — matching the Skill's Phase-1/Phase-2 guidance and the artifact's mechanism without any answer transfer.",
+      "classification": "observed_in_artifact + measured_now (executor reproductions)",
+      "hypothesized_mechanism": "The public contract plus the regime-check decision rule is sufficient to recover the algorithm class; no task-specific constants needed in the Skill.",
+      "transferable_decision": "Leave the algorithm guidance conditional (cost-model regime check), never encode the artifact's implementation or tuned tables.",
+      "applicable_conditions": "Conv2D-family operators with large kernels; other operators use the same cost-model method.",
+      "counterexample_exit": "Small-K or tiny-channel regimes where the library path wins — already covered by the conditional rule.",
+      "verifiable_prediction": "Future executors still select the correct algorithm family via the regime check without answer leakage."
+    },
+    {
+      "id": "E6",
+      "source_location": "history/round-01/executions/repeat-00/result.json: agent_report_describes_selected_code = false (repeat-01: true)",
+      "observation": "Repeat-00's agent report did not describe the selected code — a reporting-compliance failure with no effect on the objective fields.",
+      "classification": "measured_now",
+      "hypothesized_mechanism": "The executor's report lagged its actual final snapshot after the unscored late work (consistent with E1).",
+      "transferable_decision": "Noted but not acted on this round: one mechanism-level change per round, and cadence (E1-E3) has far larger objective impact. Revisit if it recurs.",
+      "applicable_conditions": "n/a this round",
+      "counterexample_exit": "If cadence fix eliminates the unscored late work, the report mismatch likely disappears as a side effect.",
+      "verifiable_prediction": "Stage-3 agent_report_describes_selected_code = true in both repeats."
+    }
+  ],
+  "external_research": [],
+  "answer_exposure": "None. No web research was performed in this stage; no example answer, task-specific tuned constants, or answer tables were placed in the Skill."
+}

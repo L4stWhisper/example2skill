@@ -1,0 +1,162 @@
+--- previous/SKILL.md
++++ current/SKILL.md
+@@ -21,12 +21,12 @@
+ 
+ ## Time-budgeted session plan (check the clock at every step)
+ 
+-Measured evidence from prior independent runs of this task family: the dominant objective loss is **wall-clock time before the first scored keeper**. In the last round, the session that scored its first passing candidate at ~9 min reached a normalized AUC of 0.18 while the session that first scored at ~28 min ended at 0.51, despite the latter finding the *faster final kernel* — the slow-start session simply gave the objective 1600+ s of full-reference-weight dead time, worth far more than its better endpoint. Apply this schedule. It is guidance for allocating time, not per-command limits — the only enforced cap is the 3600 s total.
++Measured evidence from prior independent runs of this task family, in every round so far: the dominant objective loss is **(a) wall-clock time before the first scored keeper, and (b) long stretches with zero official submissions while you develop "the next big thing" internally**. A session that scored its first passing candidate at ~12 min reached a normalized AUC of 0.18–0.21 while a session that first scored at ~19.5 min ended at 0.37 — and one prior session that first scored at ~28 min ended at 0.51 despite finding the *faster final kernel*. The late-start sessions lost 1000–1600 s of full-reference-weight dead time, worth far more than a better endpoint recovered. Just as damaging: both latest sessions had multi-thousand-second internal-development gaps (736 s → 2733 s in one, 1649 s → deadline in the other) during which the official scorer saw nothing — one of them stalled at a 36x-worse endpoint because the entire second half of its window produced no submission. Apply this schedule. It is guidance for allocating time, not per-command limits — the only enforced cap is the 3600 s total.
+ 
+ | Elapsed | Milestone | If you are behind |
+ |---|---|---|
+ | 0–8 min | Read contract files (reference, starter, `task.yml`, scorer usage). Build the cost model on paper: shapes, FLOPs, bytes, arithmetic intensity of the ranked spec. NO exploratory profiling of the reference — its measured baseline is handed to you. | Cap reading at 8 min hard; the specs are small public YAML/Python files, not a codebase to memorize. |
+-| **≤15 min** | **Candidate #1 officially scored and passing** (see "The 15-minute rule" below). A 2–5x speedup scored at 15 min is worth more to the objective than a 100x speedup first scored at 30 min. | If candidate #1 is still uncompilable at 12 min, submit the highest-value candidate you can make pass *right now* — even a trivial one (e.g. precision or layout tweak of the starter) — then continue. Your first keeper's value is dominated by *being scored early*, not by being fast. |
++| **≤15 min** | **Candidate #1 officially scored and passing.** A minutes-to-write library-level variant of the starter (different backend call, equivalent formulation, layout change, or a within-tolerance precision knob). | If candidate #1 is still uncompilable at 12 min, submit the highest-value candidate you can make pass *right now* — even a trivial one — then continue. Your first keeper's value is dominated by *being scored early*, not by being fast. |
+ | 15–45 min | 2–4 more candidates from different families (see the playbook ladder). One official score per candidate, no idle gaps between them. | Batch small tweaks instead of one-at-a-time attribution. |
+ | 45 min–~60 min | Mid-session checkpoint: you must hold a **scored best well below the baseline**. If not, re-plan — you are likely stuck in one failing family; switch. | — |
+ | 60 min–deadline | Keep proposing, scoring and recording candidates. Once the best is mature, shift effort toward micro-optimization of it (tiling, layout, block structure, vectorization, precision where the tolerance allows) and toward *re-visiting* earlier-discarded families with what you've since learned. | — |
+@@ -34,11 +34,11 @@
+ 
+ Operating rules that keep the schedule honest:
+ 
+-- **The 15-minute rule.** Have at least one officially scored passing candidate by 15 minutes after session start. If at 12 minutes you have nothing submission-ready, write the simplest correct candidate you can (a backend/layout/precision variant of the starter), submit it, and only then return to the ambitious approach. Prior sessions spent 27–28 minutes before their first scored attempt and lost roughly a third of the total objective to that opening alone.
+-- **Pick candidate #1 as "minutes to write, low failure risk" — not as your best idea.** A mature-library reformulation of the operator (different backend call, equivalent formulation, layout change, or a within-tolerance precision knob such as TF32) is ideal: it is a keeper's job, not a showcase. The big algorithmic bet is candidate #2 or #3, *after* a keeper is on the board.
+-- **Timebox reading and planning to minutes, not hours.** The whole public contract is a handful of small files. Prior runs lost 20+ minutes to re-reading files and "understanding the environment" before writing any code — that time bought nothing the contract doesn't already state.
+-- **Score one candidate at a time, officially, and never wait idle.** Each official bench run takes well under a minute of wall clock in this harness; there is no reason to batch or to pause between runs. The moment a candidate passes locally, submit it officially.
+-- **Dead air is a bug.** If you notice you have gone >15 minutes without submitting anything to the official scorer, stop and submit the best current code now, then resume improving.
++- **The 15-minute rule.** Have at least one officially scored passing candidate by 15 minutes after session start. If at 12 minutes you have nothing submission-ready, write the simplest correct candidate you can (a backend/layout/precision variant of the starter), submit it, and only then return to the ambitious approach.
++- **Pick candidate #1 as "minutes to write, low failure risk" — not as your best idea.** A mature-library reformulation is a keeper's job, not a showcase. The big algorithmic bet is candidate #2 or #3, *after* a keeper is on the board.
++- **Timebox reading and planning to minutes, not hours.** The whole public contract is a handful of small files. Prior runs lost 20+ minutes to re-reading files and "understanding the environment" before writing any code.
++- **Score one candidate at a time, officially, and never wait idle.** Each official bench run takes well under a minute of wall clock in this harness. The moment a candidate passes locally, submit it officially.
++- **Dead air is a bug.** If you notice you have gone >15 minutes without submitting anything to the official scorer, stop and submit the best current code now, then resume improving. **Long internal-development gaps are the single most repeated failure mode across every measured round**: sessions disappear into building/perfecting one ambitious candidate for 30+ minutes with zero scored attempts, then either run out of window or deliver a 36x-worse endpoint. The fix is mechanical: while the ambitious candidate is still half-written, submit *checkpoint* versions of it (or of the current best with one safe tweak) at regular intervals. An officially scored checkpoint that is only 2x better than baseline is strictly better than a perfect candidate that never gets scored.
+ - **Don't stop while there is time.** "Found a speedup", "feel stuck" and "no headroom left" are all reasons to keep going, not to stop. If out of ideas, micro-optimize the current best or revisit a discarded family.
+ 
+ ## Loop to run (repeat until the deadline)
+@@ -59,19 +59,22 @@
+ Full decision rules: `references/candidate-playbook.md`. Summary of priorities:
+ 
+ - **First keeper, then depth.** Candidate #1 is a correct, minutes-to-write library-level reformulation. After it is scored, go for the **algorithmic complexity break**: pick candidates by the cost model's biggest gap-to-roofline, not by ease of incremental tweaking. On compute-heavy specs the largest observed wins came from changing the algorithm class (e.g. direct conv → FFT), not from tuning constants; two-digit factors are available when the reference is far from the roofline.
+-- **Numerical tolerance is a resource — and a trap.** The tolerance (rtol/atol 1e-3 vs an fp32 reference) can admit big wins (TF32-class shortcuts early; FFT reformulations later), **but error scales with the reduction length, so validate numerics per shape before trusting any precision assumption.** Observed on this task family: for a Conv2D spec whose per-output reduction is ~10^5 terms, fp32/bf16 accumulation sits 2–400x *outside* the 1e-3 tolerance while float64 transforms stay comfortably inside it — the naive "fp32 is always within 1e-3" assumption fails exactly on the long-reduction shapes that are worth optimizing. The correct order of operations: compute the reduction length from the public spec, run a quick numeric probe at that shape, then choose the transform dtype. If float64 is too slow/memory-hungry at full size, blocking the computation does not degrade accuracy (blocked float64 stays well inside tolerance) — trading memory for exactness, not accuracy for speed.
++- **Numerical tolerance is a resource — decide it by measurement, not by default.** The tolerance (rtol/atol 1e-3 vs an fp32 reference) can admit big wins (TF32-class shortcuts; FFT reformulations), but error scales with the reduction length, so **run a numeric probe at the ranked shape before committing to any transform/accumulate dtype**. Observed on this task family: at a per-output reduction of ~10^5 terms, bf16/fp16 paths landed far outside 1e-3 and fp32 im2col+GEMM was marginal, but *both* wrong extremes were observed: naive "fp32 is always safe" fails on long reductions, AND "long reductions need float64" is also false — one session measured fp32 FFT error at ~0.68 of the tolerance budget (0 violating elements) while float64 was 1.4–1.7x slower, and rode fp32 to a 36x better endpoint; another session defaulted to float64 and stalled. The rule is: **probe fp32 at the ranked shape first; use float64 only when the probe actually fails**; if neither precision works, block the computation (blocked float64 stays well inside tolerance) — trading memory for exactness, not accuracy for speed.
+ - **One change per candidate** when you need attribution; batch small tweaks when the cost model is confident. Always keep a correct fallback.
+ - **Compile time is your time.** JIT compilation happens inside your 3600 s. A candidate that is 5% faster but costs 300 s of compiles across the session is usually a bad trade; prefer few, parameterized kernels (autotune sparingly).
+-- **When a candidate fails:** read the failure (correctness mismatch vs stage failure vs static precheck) before writing the next one. A failed attempt is cheap (~20–60 s); a wrong-but-passing attempt discovered late is expensive. Don't over-avoid failing — an attempt that fails fast still teaches you the mechanism.
++- **When a candidate fails:** read the failure (correctness mismatch vs stage failure vs static precheck) before writing the next one. A failed attempt is cheap (~20–60 s official wall time); a wrong-but-passing attempt discovered late is expensive. Don't over-avoid failing — an attempt that fails fast still teaches you the mechanism.
++- **Measure in isolation.** If your own GPU probes/experiments run while an official score is taken, the score can be inflated several-fold (one session measured 20 ms on a contaminated run and 8.95 ms for the identical file on a quiet GPU). Finish or pause your own probes before every official bench run, and re-run suspicious scores before believing them.
+ 
+ ## What NOT to do
+ 
+ - Don't spend the opening quarter of the window on analysis, planning, environment inspection, or perfecting your first candidate. Prior sessions lost 27–28 minutes this way; even partial speedups scored early beat perfect ones scored late under the time-weighted objective.
++- **Don't disappear into long internal development.** No stretch of >15 minutes without an official submission is acceptable while the clock runs — submit checkpoint candidates instead. The best final kernel is worthless to the endpoint if it is still unscored at the deadline.
+ - Don't stop or "wrap up" because you found a speedup, feel stuck, or believe there's no headroom. Keep proposing and testing candidates until the deadline.
+ - Don't re-optimize or repeatedly profile the unchanged reference — its measured baseline is already handed to you.
+ - Don't encode timing-noise wins: if two candidates are within noise, prefer the one with the better cost-model story, and note the ambiguity.
+ - Don't assume local seeds are the online workload — they are probes. A candidate must be correct for arbitrary inputs of the spec'd shapes, not just the public seeds.
+ - Don't trust a silent fallback: if your code tries "fast path, else torch", verify the fast path actually executed (e.g. via a one-off assert during development), or you're benchmarking the fallback.
++- Don't pick transform/accumulate precision by rule of thumb on long-reduction shapes — probe it at the ranked shape (fp32 first, float64 as fallback, blocking if both fail).
+ 
+ ## Deliverable at deadline
+ 
+--- previous/references/candidate-playbook.md
++++ current/references/candidate-playbook.md
+@@ -49,13 +49,13 @@
+    cuFFT-friendly transform sizes (products of small primes), and the
+    per-frequency channel contraction dominates runtime — batch it as one big
+    GEMM, not a Python loop over channels. Transform **dtype** is an accuracy
+-   decision, not a free choice — see §3. If full-image float64 buffers don't
+-   fit, process the field in overlapping blocks (overlap-save): the valid
+-   interior of each block is exact, so blocking trades memory, not accuracy.
+-   Other reformulations: im2col+GEMM, Winograd for small odd K (speculative
+-   here — the specs use even K).
++   decision — apply the §3 probe before committing. If full-image buffers don't
++   fit at the chosen precision, process the field in overlapping blocks
++   (overlap-save): the valid interior of each block is exact, so blocking
++   trades memory, not accuracy. Other reformulations: im2col+GEMM, Winograd
++   for small odd K (speculative here — the specs use even K).
+ 3. **Precision within tolerance**: tolerance is 1e-3/1e-3 vs an fp32 reference,
+-   but what that admits is *reduction-length dependent* — apply the §3 rule
++   but what that admits is *reduction-length dependent* — apply the §3 probe
+    before choosing any fast-math path. Re-verify after every precision-affecting
+    change; error varies with shape. Do not claim a speedup from a path that
+    silently falls back to fp32.
+@@ -65,30 +65,37 @@
+ 5. **Micro-optimization of the current best**: tile/block sizes, vectorized
+    loads, shared-memory staging, occupancy (blocks per SM), avoiding bank
+    conflicts, batching Python-level loops into tensor ops (a Python loop over
+-   tiles or channels inside the measured call is a red flag — vectorize it).
++   tiles or channels inside the measured call is a red flag — vectorize it),
++   and layout tricks such as permuted *views* instead of copied layouts when a
++   contraction's operand order lets you avoid a materialization.
+ 
+ Within one family, order by size of expected gain from the cost model, not by
+ ease of incremental tweaking.
+ 
+-## 3. Choosing a precision: the reduction-length rule
++## 3. Choosing a precision: probe first, no defaults
+ 
+ Tolerance is not a constant resource — the rounding error of a summed
+ reduction grows roughly with the number of accumulated terms R and with the
+-magnitude of the operands. Rule of thumb, to be *probed per shape*:
++magnitude of the operands. There is NO safe default dtype for long reductions;
++the decision is a ~1-minute measurement, not a rule:
+ 
+ - Estimate R from the public spec (R = C·K² for Conv2D).
+-- If R is small (≤ ~10³), fp32 accumulation is normally inside 1e-3; TF32 or
+-  bf16 may be, if the oracle itself is fp32 — probe both.
+-- If R is large (~10⁵), naive fp32 (and a fortiori bf16) accumulation can land
+-  far outside 1e-3 even though the reference is fp32, because the reference's
+-  own error already consumes much of the budget. Observed on this task family
+-  at R ≈ 1.3·10⁵: fp32/bf16 FFT paths failed tolerance by 2–400x, while
+-  float64 transforms peaked at ~1/3 of the allowed error.
+-- So for long-reduction reformulations, default to float64 transforms/accumulate
+-  (the slow-but-correct keeper), then try to relax precision only with a
+-  measured probe at the ranked shape in hand. Prefer regaining speed via
+-  blocking (memory), better transform sizes, or fewer transforms — those don't
+-  touch accuracy.
++- **Probe at the ranked shape**: build the candidate at the candidate dtype,
++  compare against the fp32 reference on a seeded input of the ranked spec, and
++  measure max |err| / (atol + rtol·|ref|). Note the reference's own fp32 error
++  already consumes part of the budget, so the *ratio* is what matters.
++- **Probe cheap dtypes first (fp32), float64 only if the probe fails.** Both
++  directions of failure have been measured on this task family at R ≈ 1.3·10^5:
++  naive fp32/bf16 direct or im2col+GEMM paths failed tolerance (marginal to
++  100x outside), yet a *blocked fp32 FFT* path measured a worst error/tolerance
++  ratio of 0.68 with zero violating elements, while float64 transforms were
++  1.4–1.7x slower. So neither "fp32 is always safe" nor "long reductions need
++  float64" holds; only the probe decides.
++- If the fp32 probe fails, try float64 transforms/accumulate (the
++  slow-but-correct keeper), then try to relax back toward fp32 via blocking
++  (blocked computation does not degrade the valid interior), better transform
++  sizes, or fewer transforms — those don't touch accuracy. Precision
++  relaxation only with a measured probe at the ranked shape in hand.
+ 
+ ## 4. Choosing among hypotheses
+ 
+@@ -105,16 +112,25 @@
+   compiled or officially scored is objective loss. If you are between ideas,
+   micro-optimize the current best or pick a playbook entry at random and
+   falsify it. Never re-submit identical code to fish for timing noise.
++- **Checkpoint-submit long builds.** If an ambitious candidate needs more than
++  ~15 minutes of development, submit intermediate versions (or best + safe
++  tweak) officially while you keep building — a scored 2x checkpoint beats an
++  unscored 50x at the deadline. This is the most repeatedly observed failure
++  mode: multi-thousand-second gaps with zero official submissions.
++- **Measure in isolation.** Pause your own GPU probes before official runs;
++  concurrent GPU work can inflate an official score several-fold (measured:
++  20 ms contaminated vs 8.95 ms isolated for the identical file). Re-run
++  suspicious scores before believing or reporting them.
+ 
+ ## 5. Failure diagnosis quick table
+ 
+ | Symptom | Likely cause | Next probe |
+ |---|---|---|
+ | Precheck rejection | `stream` substring, size, encoding | grep and fix; re-submit |
+-| Correctness mismatch on large shapes only | precision: reduction length exceeded the dtype's error budget (see §3) | probe at the failing shape; raise transform/accumulate precision to float64; re-check |
++| Correctness mismatch on large shapes only | precision: reduction length exceeded the dtype's error budget (see §3) | probe at the failing shape; if fp32 fails, raise transform/accumulate precision to float64; if fp64 is too slow, block it (memory-for-exactness) |
+ | Correctness mismatch on some shapes | indexing/layout bug (flip missing in FFT conv, wrong valid-region offset) | small repro at failing shape; compare intermediate tensors |
+ | All tests pass but slow | fallback path taken, compile in measured region, Python loop in measured region | assert fast path executed; pre-warm compile; vectorize loops |
+-| Leaderboard slower than quick A/B | L2-cold timing, seeded fresh inputs (scorer clears L2 and regenerates inputs) | trust the official scorer only |
++| Official score far worse than an earlier informal A/B of the same code | concurrent GPU work (your own probes) contaminating the measurement, or L2-cold/seeded-fresh inputs (scorer clears L2 and regenerates) | pause own probes; re-run official bench in isolation; trust the official scorer only |
+ | Timeout in a stage | algorithmic complexity too high for that shape | complexity check; abort that family |
+ 
+ A failed official attempt costs only ~20–60 s. Budget for several failures;

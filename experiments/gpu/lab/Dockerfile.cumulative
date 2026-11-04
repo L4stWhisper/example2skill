@@ -1,0 +1,13 @@
+FROM nvidia/cuda:12.9.1-cudnn-devel-ubuntu24.04
+ENV DEBIAN_FRONTEND=noninteractive PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-dev python3-venv python3-pip curl ca-certificates xz-utils acl procps passwd tmux git g++ make && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv /opt/venv
+ENV PATH=/opt/venv/bin:/opt/e2s-runtime/node-v24.21.0-linux-x64/bin:/opt/e2s-runtime/dsh/node_modules/.bin:/usr/local/cuda/bin:/usr/bin:/bin:/usr/sbin
+RUN pip install --timeout 120 --retries 5 --upgrade pip==25.3
+RUN --mount=type=cache,target=/root/.cache/pip pip install --timeout 180 --retries 5 --resume-retries 10 torch==2.8.0 triton==3.4.0 PyYAML gpustat numpy matplotlib==3.10.3 ninja==1.13.2
+RUN mkdir -p /opt/e2s-runtime/python /opt/e2s-runtime/ninja-1.13.2/bin && ln -s /opt/venv/bin/ninja /opt/e2s-runtime/ninja-1.13.2/bin/ninja
+RUN curl -fL --retry 3 https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz -o /tmp/node.tar.xz && tar -xJf /tmp/node.tar.xz -C /opt/e2s-runtime && rm /tmp/node.tar.xz
+COPY runtime-dsh /opt/e2s-runtime/dsh
+RUN chmod -R a+rX /opt/e2s-runtime/dsh
+ENV PYTHONPATH=/opt/e2s-runtime/python
+WORKDIR /workspace

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "task_id": "histogram_v2",
+  "task_family": "GPU operator optimization across operators and GPU models",
+  "executor_budget_seconds": 86400,
+  "adapter": "gpumode",
+  "evaluator": {
+    "problem": "histogram_v2",
+    "ref_root": "ref",
+    "scorer_root": "scorer"
+  },
+  "files": [
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/ref/histogram_py/reference.py",
+      "dest": "ref/histogram_py/reference.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/ref/histogram_py/submission.py",
+      "dest": "ref/histogram_py/submission.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/ref/histogram_py/task.py",
+      "dest": "ref/histogram_py/task.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/ref/histogram_py/task.yml",
+      "dest": "ref/histogram_py/task.yml",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/ref/eval.py",
+      "dest": "ref/eval.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/ref/utils.py",
+      "dest": "ref/utils.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/scorer/gpumode_scorer/__init__.py",
+      "dest": "scorer/gpumode_scorer/__init__.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/scorer/gpumode_scorer/problems.py",
+      "dest": "scorer/gpumode_scorer/problems.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/scorer/gpumode_scorer/precheck.py",
+      "dest": "scorer/gpumode_scorer/precheck.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/scorer/gpumode_scorer/eval_runner.py",
+      "dest": "scorer/gpumode_scorer/eval_runner.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/scorer/gpumode_scorer/_driver.py",
+      "dest": "scorer/gpumode_scorer/_driver.py",
+      "audience": "both"
+    },
+    {
+      "source": "experiments/gpu/platform-contract.md",
+      "dest": "platform-contract.md",
+      "audience": "both"
+    },
+    {
+      "source": "skills/example2skill/scripts/bench.py",
+      "dest": "tools/bench.py",
+      "audience": "both"
+    },
+    {
+      "source": "data/raw/gpumode-export-20261002/gpumode-export-20261002/scorer/gpumode_scorer/config.py",
+      "dest": "scorer/gpumode_scorer/config.py",
+      "audience": "both"
+    }
+  ]
+}

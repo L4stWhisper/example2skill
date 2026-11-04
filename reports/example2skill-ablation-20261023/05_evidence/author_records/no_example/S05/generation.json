@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "stage": 5,
+  "arm": "no_example",
+  "task_family": "GPU operator optimization across operators and GPU models",
+  "training_task": "conv2d_v2",
+  "base_skill": {
+    "source": "history/round-03/skill/",
+    "SKILL.md_sha256": "7f6ba3a2bc9b1bd57cecd34541126f7101a77d90a8d3afdf49cbeb53ab14dbc9",
+    "references/candidate-playbook.md_sha256": "465c5ebb6ef5dee7902a019cf61081bd1e870ae0e6220f654e30ab1606fd6c0b"
+  },
+  "generated_skill": "generated/gpu-kernel-opt/",
+  "generation_method": "task-skill mode: the unchanged meta Skill M (meta-skill/SKILL.md) was applied to revise the evolving task Skill S using this arm's stages 1–4 training evidence (8 executions). No example artifact exists in this arm; no test-set feedback available.",
+  "revision_summary": {
+    "kept_from_stage_4": [
+      "Hard legality rules and the single-3600s-deadline framing (no encoded per-command caps)",
+      "15-minute first-keeper rule and timeboxed opening",
+      "Checkpoint-submission mechanism for long builds",
+      "Probe-first precision procedure (fp32 first, float64 on failure, blocking fallback)",
+      "Measurement-isolation rule",
+      "Candidate ladder shape and cost-model-first selection",
+      "Official bench command with --repeat 1, deliverable contract"
+    ],
+    "changed_for_stage_5": [
+      "Endgame protocol (primary change): T−300 s cutoff for scoring locally-verified improvements; final ~60 s run-free; final submission.py must equal the best officially passing candidate; no unofficially-verified overwrites in the last minutes (EV-40, EV-41)",
+      "Cadence threshold tightened from >15 min to >10 min without an official submission (EV-42, EV-43)",
+      "'Local wins are provisional until officially scored' rule + failure-table rows for local-vs-official rank inversion and deadline cut-off (EV-41, EV-44)"
+    ]
+  },
+  "evidence_files": {
+    "changes": "changes.json",
+    "evidence_cards": "evidence.json",
+    "inferred_task": "inferred-task.md",
+    "executor_task": "executor-task.md"
+  },
+  "gpu_work_executed_by_author": false,
+  "external_research": "none this stage; all changes grounded in same-arm execution evidence",
+  "answer_exposure": "none",
+  "status": "stage-5 revision delivered; draft_unverified (no executor has run with these changes)"
+}

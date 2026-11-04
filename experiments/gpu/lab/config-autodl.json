@@ -1,0 +1,19 @@
+{
+    "base":  "/root/autodl-tmp/example2skill/direct-v1",
+    "image":  "e2s-lab-runtime:v1",
+    "gpu_index":  0,
+    "gpu_uuid":  "GPU-f17f89bf-1869-9c98-381c-a4084990393a",
+    "max_rounds":  3,
+    "author_seconds":  3600,
+    "review_seconds":  1800,
+    "executor_seconds":  86400,
+    "evaluation_seconds":  3600,
+    "repeats":  3,
+    "target_ratio":  1.0,
+    "author_base_url":  "http://127.0.0.1:18083/v1",
+    "policy":  "Author autonomously uses the example case, Conv2D experiments, and current/history GPU Skills to directly improve a general task Skill. General technical research allowed. M frozen; Histogram sealed. Stop on target or round cap. No evaluator edits.",
+    "engine":  "unix",
+    "runtime":  "/root/autodl-tmp/example2skill/runtime",
+    "python":  "/root/miniconda3/bin/python",
+    "runtime_path":  "/root/autodl-tmp/example2skill/runtime/node-v24.21.0-linux-x64/bin:/root/autodl-tmp/example2skill/runtime/dsh/node_modules/.bin:/root/miniconda3/bin:/usr/local/cuda/bin:/usr/bin:/bin:/usr/sbin"
+}

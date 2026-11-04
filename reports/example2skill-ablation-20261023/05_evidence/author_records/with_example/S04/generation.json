@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 4,
+  "generated": {
+    "skill_path": "generated/gpu-kernel-opt",
+    "skill_files": [
+      {
+        "path": "generated/gpu-kernel-opt/SKILL.md",
+        "sha256": "6759b0718b543b052346d2247980e925e9295b0f429f32b0bc36b05d8ebebef4"
+      },
+      {
+        "path": "generated/gpu-kernel-opt/references/evaluation.md",
+        "sha256": "6be654af0822650a2503cd3d02c7f21cc6ca8eabc05fcdb08c55dfaca012d68d"
+      },
+      {
+        "path": "generated/gpu-kernel-opt/references/conv2d-fft-example.md",
+        "sha256": "e7890094eea0f277a3e61fa4dfea8cbf167ae8c25a58a737f9496b6cadc67f62"
+      }
+    ],
+    "base_skill": {
+      "stage": 3,
+      "path": "history/round-02/skill",
+      "skill_files_sha256": {
+        "SKILL.md": "8ea4a6674a0a7ff1aa9d3a222744c0cca720ce523d0070b3b94cb3d7635d6e24",
+        "references/evaluation.md": "6be654af0822650a2503cd3d02c7f21cc6ca8abc05fcdb08c55dfaca012d68d",
+        "references/conv2d-fft-example.md": "e7890094eea0f278a3e61fa4dfea8cbf167ae8c25a58a737f9496b6cadc67f62"
+      }
+    },
+    "inputs_used": [
+      "artifact/submission.py (example answer \u2014 mechanism extracted to conditional rules only; no code or tuned constants copied into the Skill)",
+      "platform-contract.md (public task contract)",
+      "protocol.json (objective: log-latency-endpoint, endpoint_weight 0.5, linear time weighting, executor_seconds 3600, budget_only command policy, parallel isolated repeats, precomputed reference baseline handoff)",
+      "ref/conv2d_py/ (task.py, task.yml, reference.py, starter)",
+      "tools/bench.py (official local scoring adapter)",
+      "history/round-00..round-02 (all same-chain training evidence: Skills, author changes, both executor repeats per round, AUC curves, attempt receipts, final reports)"
+    ],
+    "mode": "task-skill (meta-skill M fixed; S iterated)",
+    "change_summary": "Stage-4 revision targeting the one remaining decision gap: unscored opening phase (idle head) and sparse attempt density. Four changes: (1) new idle-head section + tightened first-improvement target (~10-15 min); (2) corrected scoring-pass cost to ~40 s-3 min depending on candidate speed and raised the slot-capacity conclusion; (3) expanded waste-list with the observed two-attempt/idle-stretch failure; (4) concrete well-paced exemplar timeline in the intro. References carried over byte-identical.",
+    "constraints_respected": {
+      "example_answer_in_skill": false,
+      "task_specific_answer_tables_in_skill": false,
+      "removed_time_caps_encoded": false,
+      "reference_profiling_encouraged": false,
+      "public_evaluator_preserved": true,
+      "gpu_work_executed_by_author": false
+    }
+  }
+}

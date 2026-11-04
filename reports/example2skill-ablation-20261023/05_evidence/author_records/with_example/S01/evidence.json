@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 1,
+  "generated_skill": "generated/gpu-kernel-opt",
+  "evidence_cards": [
+    {
+      "id": "E1",
+      "location": "artifact/submission.py:1-22,29-84",
+      "observation": "The exemplar Conv2D solution uses overlap-save FFT blocks (rfft2, batched bmm over frequency bins, irfft2) with a guarded fast path and F.conv2d fallback for unsupported shapes.",
+      "hypothesis": "For the ranked shapes (K=16-32, C<=128, S<=256), FFT cost ~ independent of K beats direct cuDNN's K^2 growth; the guard keeps the full declared input family correct.",
+      "evidence_type": "observed_in_artifact",
+      "transferable_decision": "For large-K Conv2D, prototype an FFT route early behind a guard with reference fallback; verify the regime on the actual card by measurement.",
+      "applicability": "Conv2D-family tasks with stride 1 / no padding and large square kernels.",
+      "exit_conditions": "Small K (<=~4-8) where cuDNN usually wins; tolerance too tight for fp32 FFT error; non-square or strided/padded variants change the cost model.",
+      "verifiable_prediction": "A candidate following this rule passes all tests and beats the measured reference on the ranked row for K>=16 shapes."
+    },
+    {
+      "id": "E2",
+      "location": "artifact/submission.py:73-78",
+      "observation": "The fast path checks CUDA/contiguity/dtype/dims/channel-match/kernel squareness and falls back to F.conv2d on any mismatch.",
+      "hypothesis": "Public tests include shapes outside the fast-path regime (e.g. K=4, K=8 rows); a guarded fallback guarantees correctness across the whole family while optimizing the ranked row.",
+      "evidence_type": "observed_in_artifact",
+      "transferable_decision": "Every candidate submission = guarded fast path + correct general fallback; never let an assumption failure become a wrong answer.",
+      "applicability": "All operator tasks in this family.",
+      "exit_conditions": "None; this is a structural safety rule.",
+      "verifiable_prediction": "Fallback path alone passes all tests."
+    },
+    {
+      "id": "E3",
+      "location": "artifact/submission.py:56,64 (permute/contiguous around rfft2); cost reasoning only, no measurement",
+      "observation": "The example carefully permutes so the batched real FFT is over contiguous last axes and minimizes intermediate contiguous copies; the kept-tail reshape chain avoids a second full copy.",
+      "hypothesis": "Layout copies are a first-order cost in transform-based implementations; library-preferred layouts can matter as much as algorithm choice.",
+      "evidence_type": "hypothesis (mechanism visible in artifact, performance impact not measured here)",
+      "transferable_decision": "When iterating, audit and remove avoidable per-call copies; batch transforms into single library calls.",
+      "applicability": "Any implementation built on batched library primitives.",
+      "exit_conditions": "When profiling shows copies are a negligible fraction of latency.",
+      "verifiable_prediction": "Removing a full-tensor copy measurably reduces ranked latency."
+    },
+    {
+      "id": "E4",
+      "location": "tools/bench.py:38-56,104-156; scorer pipeline",
+      "observation": "Only a full test->benchmark->leaderboard pass yields a score; static precheck rejects the 'stream' substring anywhere; repeat is fixed at 1 by the current protocol.",
+      "hypothesis": "Executors lose time by hand-rolling timing, resubmitting identical code, or being disqualified by the 'stream' substring (a natural word in CUDA vocabulary).",
+      "evidence_type": "observed_in_artifact (code facts) + external_prior (CUDA terminology)",
+      "transferable_decision": "Accept/reject only on official scorer receipts; avoid the substring entirely in code and comments; repeat=1 means small deltas are noise.",
+      "applicability": "All tasks on this snapshot.",
+      "exit_conditions": "None within this platform snapshot.",
+      "verifiable_prediction": "A submission containing 'stream' fails precheck; identical resubmissions yield statistically indistinguishable scores."
+    },
+    {
+      "id": "E5",
+      "location": "TASK.md lines 15-26; protocol.json (executor_seconds 3600, require_full_window, objective log-latency-endpoint, budget_only, parallel_repeats)",
+      "observation": "The current protocol: continuous 3600s window, objective defined by protocol (log-latency endpoint + linear time weighting), reference measured by coordinator outside the window, no per-command caps, two concurrent isolated executors on separate GPUs.",
+      "hypothesis": "Older Skills' claims (reference-dominated AUC, 120s/300s/30s caps, early-stop allowance) would misdirect executors under this protocol.",
+      "evidence_type": "measured_from_contract (protocol.json is authoritative)",
+      "transferable_decision": "Skill must encode: full-window continuous search, coordinator-provided baseline, no invented per-command caps, no early stop, concurrent isolation.",
+      "applicability": "This experiment arm (cumulative-v6).",
+      "exit_conditions": "A future protocol change would supersede; the Skill points to the contract rather than restating numbers beyond the window length.",
+      "verifiable_prediction": "Executor behavior shows sustained candidate iteration through the hour rather than plateau-and-stop."
+    },
+    {
+      "id": "E6",
+      "location": "artifact/submission.py:79-84 (S scaling loop, S>4096 fallback); _BLOCK=64 as instance parameter",
+      "observation": "Transform size is a tunable instance parameter (64 in the example, scaled up for K>32), not a universal constant.",
+      "hypothesis": "Block/transform size interacts with library and GPU; the example's 64 is one point in a design space.",
+      "evidence_type": "observed_in_artifact (structure) + hypothesis (optimality of 64 unmeasured)",
+      "transferable_decision": "Sweep a small set of instance parameters with the scorer; do not canonize the example's constants.",
+      "applicability": "Parameterized implementations generally.",
+      "exit_conditions": "When sweeps show flat response.",
+      "verifiable_prediction": "A 2-3 point sweep of transform size changes ranked latency by a measurable amount (or proves flatness)."
+    }
+  ],
+  "sources_reviewed": [
+    "TASK.md", "platform-contract.md", "protocol.json", "episode.json",
+    "artifact/submission.py", "ref/conv2d_py/{task.py,task.yml,reference.py,submission.py}",
+    "tools/bench.py", "meta-skill/SKILL.md", "meta-skill/references/{gpu-instantiation.md,anytime.md}"
+  ],
+  "history_used": "None: no history/ directory exists in this round-00 v6 author package (v5 evidence excluded by protocol 'supersedes' note). Skill written from the exemplar and public contract only.",
+  "web_research": [],
+  "answer_exposure": "none"
+}

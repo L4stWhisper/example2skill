@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 3,
+  "mode": "task-skill",
+  "skill_generated": {
+    "path": "generated/gpu-kernel-opt",
+    "files": [
+      "generated/gpu-kernel-opt/SKILL.md",
+      "generated/gpu-kernel-opt/references/evaluation.md",
+      "generated/gpu-kernel-opt/references/conv2d-fft-example.md"
+    ]
+  },
+  "changes": [
+    {
+      "change": "Added a top-level 'cadence budget' section with concrete slot arithmetic: one full scoring pass costs ~2.5-3 min wall (measured 151.4 s), so the hour holds ~10-15 scoring slots after the first improvement; rules: never end the window with unspent slots, a locally measured improvement counts for nothing until scored, bank improvements incrementally, overlap next-candidate preparation with a running scoring pass, and keep a clock/slot ledger. Also added an anti-idle trigger in Phase 2: if >~15 min pass with no scoring pass in flight or running, cut local effort short and score the smallest changed candidate (parameter sweep named as canonical filler slot).",
+      "evidence": "Round-01 repeat-00 made exactly one scored attempt all hour (started t=1194.9 s, completed t=1350.4 s, 26.4 us) and then spent ~37 min on unscored local work; its accepted final latency 10.2 ms was found only by the post-hoc acceptance harness, and its combined_log_objective (-3.84) was far worse than repeat-01 (-5.58) even though repeat-01's final best latency (6.25 us) was 4x worse than repeat-00's accepted number would have been — repeat-01 won purely by scoring 4 improving attempts at t=620/1895/2835 s (history/round-01/executions/*/result.json, auc curves). Scoring-pass cost 151.4 s from repeat-00 attempt response.json wall_s. Decision gap: executor obeyed 'keep iterating' locally while the objective tracks only the scored curve.",
+      "expected_behavior": "Executor maintains >=1 scoring pass per ~10-15 min after the first improvement; no long unscored stretches; final window contains multiple distinct scored attempts; parameter sweeps used to fill slots when a redesign is not ready."
+    },
+    {
+      "change": "Intro timeline targets extended from 'then iterate for the rest of the hour' to 'then one scored, changed candidate every ~10-15 minutes until the deadline'; added to the observed-run evidence that an executor stopping after one early success lost more than siblings with worse final latency.",
+      "evidence": "Same round-01 repeat-00 vs repeat-01 objective comparison (-3.84 vs -5.58 combined_log_objective, protocol objective log-latency-endpoint, endpoint_weight 0.5, linear time weighting).",
+      "expected_behavior": "Executor internalizes that the scored curve, not local measurements, is the objective, and paces accordingly."
+    },
+    {
+      "change": "Phase-0 step 3 now also records that the first validation bench run measures per-pass scoring cost, which sets the executor's slot ledger.",
+      "evidence": "151.4 s measured pass cost (round-01 repeat-00 response.json) is already observable from the first validation run; executors previously had no stated reason to record it.",
+      "expected_behavior": "Executor knows its own scoring-slot capacity within the first 10 minutes and plans cadence against it."
+    },
+    {
+      "change": "Phase-2 iteration loop extended with a 'scoreable increment' rule: when an idea is larger, identify and score its first increment instead of waiting for the whole design; ledger update step now includes 'minutes left, slots left, next two intended candidates'.",
+      "evidence": "Round-01 repeat-00's failure mode was a large unscored redesign spanning the last 37 minutes; round-00 repeat-00 succeeded by scoring partial improvements at t=1303 s and t=2668 s.",
+      "expected_behavior": "Large rewrites get decomposed so intermediate states reach the leaderboard; late-window time is never monopolized by one unscored effort."
+    }
+  ],
+  "not_changed": [
+    "references/evaluation.md and references/conv2d-fft-example.md carried over byte-identical from stage 2 — scorer mechanics and the FFT-vs-direct cost model matched observed executor behavior in both rounds.",
+    "All stage-2 rules kept: no starter submission (round-01 repeat-01's first attempt at t=229 s was a passing near-reference baseline — rule worked), no duplicate submissions (zero duplicate shas in round-01), fresh-weights in-call rebuild focus (all round-01 final submissions rebuild weight spectra per call), numerics-headroom rule (no TF32 fatality in round-01), guard-and-fallback structure, layout/parameter-sweep priorities, full-window no-early-stop policy, no per-command caps (none encoded), repeat=1, baseline handoff, isolation rules.",
+    "Public evaluator, oracle, task files, bench.py untouched. Meta-skill M untouched (task-skill mode iterates S only)."
+  ],
+  "unverified": [
+    "No GPU execution performed in the author role; all measurements cited are executor-produced artifacts inspected by the author.",
+    "The cadence-budget rules' behavioral effects are predictions awaiting the stage-3 executor runs; n=2 repeats describe variability, not significance (protocol caveat).",
+    "Repeat-00's agent_report_describes_selected_code=false (reporting failure) was noted but deliberately not addressed this round — one mechanism-level change per round; cadence had much larger objective impact."
+  ]
+}

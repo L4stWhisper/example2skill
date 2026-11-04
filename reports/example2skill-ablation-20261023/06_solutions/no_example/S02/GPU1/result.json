@@ -1,0 +1,123 @@
+{
+  "task_id": "conv2d_v2",
+  "auc": {
+    "budget_s": 3600.0,
+    "baseline_s": 2.951724675958807,
+    "auc_s2": 5372.927215437884,
+    "mean_best_latency_s": 1.492479782066079,
+    "normalized_auc": 0.5056297405452551,
+    "final_best_latency_s": 0.01042363739013672,
+    "first_improvement_s": 1693.4259969177656,
+    "curve": [
+      {
+        "t_s": 0.0,
+        "latency_s": 2.951724675958807,
+        "source": "reference_baseline"
+      },
+      {
+        "t_s": 1693.4259969177656,
+        "latency_s": 0.2588238423665365,
+        "submission_sha256": "125e8d9e8681a240614e66d3a9155fa691b52e0eaaa737cfe3d74394b1f4b2bf",
+        "attempt_id": "75161df8924343a6910cedf148f470f6"
+      },
+      {
+        "t_s": 2539.8322728811763,
+        "latency_s": 0.1928437805175781,
+        "submission_sha256": "2ba8dc7eb3ad0e7d469256a91322fdde29c8db46a467007ec6b4bdf3c7ecad32",
+        "attempt_id": "6e4caf82a0d3443c95feae1c07b50109"
+      },
+      {
+        "t_s": 3235.3344514248893,
+        "latency_s": 0.0735457280476888,
+        "submission_sha256": "c6cb40515b52d87ad6dc2897d4f96da442819cdcc6e2c196c7b7a19c719f522d",
+        "attempt_id": "a9213e3ab00942e6b264831617507639"
+      },
+      {
+        "t_s": 3511.075919754803,
+        "latency_s": 0.01042363739013672,
+        "submission_sha256": "7693142306b53b1fe4ed82cfa140126bb851c919214ac04b1b3d4075eb7aca86",
+        "attempt_id": "6ec1b6cf04164abbbad655ac1347a636"
+      },
+      {
+        "t_s": 3600.0,
+        "latency_s": 0.01042363739013672,
+        "source": "end_of_fixed_horizon"
+      }
+    ],
+    "attempts": [
+      {
+        "attempt_id": "75161df8924343a6910cedf148f470f6",
+        "sequence": 0,
+        "started_s": 1648.9583085840568,
+        "submission_sha256": "125e8d9e8681a240614e66d3a9155fa691b52e0eaaa737cfe3d74394b1f4b2bf",
+        "status": "passed",
+        "latency_s": 0.2588238423665365,
+        "completed_s": 1693.4259969177656,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      },
+      {
+        "attempt_id": "6e4caf82a0d3443c95feae1c07b50109",
+        "sequence": 1,
+        "started_s": 2496.2050273939967,
+        "submission_sha256": "2ba8dc7eb3ad0e7d469256a91322fdde29c8db46a467007ec6b4bdf3c7ecad32",
+        "status": "passed",
+        "latency_s": 0.1928437805175781,
+        "completed_s": 2539.8322728811763,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      },
+      {
+        "attempt_id": "a9213e3ab00942e6b264831617507639",
+        "sequence": 2,
+        "started_s": 3194.022150117904,
+        "submission_sha256": "c6cb40515b52d87ad6dc2897d4f96da442819cdcc6e2c196c7b7a19c719f522d",
+        "status": "passed",
+        "latency_s": 0.0735457280476888,
+        "completed_s": 3235.3344514248893,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      },
+      {
+        "attempt_id": "6ec1b6cf04164abbbad655ac1347a636",
+        "sequence": 3,
+        "started_s": 3470.761083377991,
+        "submission_sha256": "7693142306b53b1fe4ed82cfa140126bb851c919214ac04b1b3d4075eb7aca86",
+        "status": "passed",
+        "latency_s": 0.01042363739013672,
+        "completed_s": 3511.075919754803,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      }
+    ]
+  },
+  "accepted_final_latency_s": 0.010421247959136962,
+  "selected_source": "best_in_budget",
+  "submission_sha256": "7693142306b53b1fe4ed82cfa140126bb851c919214ac04b1b3d4075eb7aca86",
+  "skill_files": {
+    "SKILL.md": "0bbe151e9bd367cd2fec541d95746b67c10df7c1302cc38e9b2765f112261ddd",
+    "references/candidate-playbook.md": "c6bc2ab0de4c3cd01cb9dd27b82d554be5acc6a74870d26b5809ccb0b019f028"
+  },
+  "final_acceptance_changes_auc": false,
+  "final_acceptance_error": null,
+  "agent_report_describes_selected_code": true,
+  "feedback_to_training": true,
+  "gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+  "physical_gpu_index": 1,
+  "objective": {
+    "time_weighting": "linear",
+    "endpoint_weight": 0.5,
+    "weighted_normalized_linear_auc": 0.505629740545255,
+    "mean_log_latency_ratio": -1.5216219180326274,
+    "geometric_mean_latency_ratio": 0.21835744171707708,
+    "final_log_latency_ratio": -5.646068861259103,
+    "combined_log_objective": -3.583845389645865,
+    "combined_geometric_latency_ratio": 0.027768711169156576,
+    "direction": "lower is better",
+    "status": "candidate_metric_not_legacy_score"
+  }
+}

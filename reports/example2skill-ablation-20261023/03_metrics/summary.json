@@ -1,0 +1,131 @@
+{
+  "stages": [
+    {
+      "arm": "with_example",
+      "stage": 1,
+      "endpoint_geomean_ms": 6.565984346281165,
+      "endpoint_mean_ms": 6.699703590075175,
+      "first_improvement_mean_min": 25.15455019141858,
+      "primary_J_mean": -4.771251392101067,
+      "primary_J_min": -5.110662937832297,
+      "primary_J_max": -4.4318398463698365,
+      "passing_attempts": 11,
+      "attempts": 13
+    },
+    {
+      "arm": "with_example",
+      "stage": 2,
+      "endpoint_geomean_ms": 12.840415542968914,
+      "endpoint_mean_ms": 16.317601797873515,
+      "first_improvement_mean_min": 16.41793682993157,
+      "primary_J_mean": -4.71027142536326,
+      "primary_J_min": -5.582952920261565,
+      "primary_J_max": -3.8375899304649534,
+      "passing_attempts": 5,
+      "attempts": 5
+    },
+    {
+      "arm": "with_example",
+      "stage": 3,
+      "endpoint_geomean_ms": 5.752197847792476,
+      "endpoint_mean_ms": 5.771468766530355,
+      "first_improvement_mean_min": 16.319131286384074,
+      "primary_J_mean": -5.248309358239885,
+      "primary_J_min": -5.426782911269221,
+      "primary_J_max": -5.069835805210548,
+      "passing_attempts": 7,
+      "attempts": 7
+    },
+    {
+      "arm": "with_example",
+      "stage": 4,
+      "endpoint_geomean_ms": 5.1634465474886,
+      "endpoint_mean_ms": 5.163743187219668,
+      "first_improvement_mean_min": 15.469313551508822,
+      "primary_J_mean": -5.51799646359766,
+      "primary_J_min": -5.542306919606386,
+      "primary_J_max": -5.493686007588934,
+      "passing_attempts": 7,
+      "attempts": 8
+    },
+    {
+      "arm": "with_example",
+      "stage": 5,
+      "endpoint_geomean_ms": 5.24968045099421,
+      "endpoint_mean_ms": 5.249682346979776,
+      "first_improvement_mean_min": 11.702757146488874,
+      "primary_J_mean": -5.656914682597304,
+      "primary_J_min": -5.721072908626066,
+      "primary_J_max": -5.592756456568541,
+      "passing_attempts": 9,
+      "attempts": 9
+    },
+    {
+      "arm": "no_example",
+      "stage": 1,
+      "endpoint_geomean_ms": 37.436182727377854,
+      "endpoint_mean_ms": 44.49698154131571,
+      "first_improvement_mean_min": 28.040080684613592,
+      "primary_J_mean": -3.078526681978052,
+      "primary_J_min": -3.3284771850247066,
+      "primary_J_max": -2.8285761789313977,
+      "passing_attempts": 6,
+      "attempts": 7
+    },
+    {
+      "arm": "no_example",
+      "stage": 2,
+      "endpoint_geomean_ms": 14.91004721437234,
+      "endpoint_mean_ms": 15.875539026762311,
+      "first_improvement_mean_min": 18.714464197463045,
+      "primary_J_mean": -3.861987440586406,
+      "primary_J_min": -4.140129491526947,
+      "primary_J_max": -3.583845389645865,
+      "passing_attempts": 7,
+      "attempts": 7
+    },
+    {
+      "arm": "no_example",
+      "stage": 3,
+      "endpoint_geomean_ms": 34.300708615034175,
+      "endpoint_mean_ms": 105.45322648684183,
+      "first_improvement_mean_min": 15.876692932576407,
+      "primary_J_mean": -3.652286327840043,
+      "primary_J_min": -5.074965730756741,
+      "primary_J_max": -2.2296069249233446,
+      "passing_attempts": 6,
+      "attempts": 6
+    },
+    {
+      "arm": "no_example",
+      "stage": 4,
+      "endpoint_geomean_ms": 5.476627087356425,
+      "endpoint_mean_ms": 5.4785706996917725,
+      "first_improvement_mean_min": 10.923081861125926,
+      "primary_J_mean": -5.414541207952974,
+      "primary_J_min": -5.464488894015165,
+      "primary_J_max": -5.364593521890782,
+      "passing_attempts": 11,
+      "attempts": 13
+    },
+    {
+      "arm": "no_example",
+      "stage": 5,
+      "endpoint_geomean_ms": 5.260874174106812,
+      "endpoint_mean_ms": 5.2621653874715175,
+      "first_improvement_mean_min": 34.649427233473396,
+      "primary_J_mean": -4.259209799321281,
+      "primary_J_min": -4.466140983922902,
+      "primary_J_max": -4.052278614719662,
+      "passing_attempts": 5,
+      "attempts": 6
+    }
+  ],
+  "meta_skill_identical_across_arms": true,
+  "ten_skill_freezes_verified": true,
+  "twenty_selected_code_hashes_verified": true,
+  "primary_J_recomputed_and_matches": true,
+  "valid_search_episodes": 20,
+  "additional_transport_interrupted_episodes": 2,
+  "holdout_executed": false
+}

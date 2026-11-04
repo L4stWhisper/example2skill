@@ -1,0 +1,116 @@
+--- previous/SKILL.md
++++ current/SKILL.md
+@@ -60,6 +60,36 @@
+   candidates you still intend to score. If the ledger shows idle slots,
+   the next action is a scored candidate, not more local iteration.
+ 
++## The mid-window plateau is where runs die (observed twice)
++
++Getting the first improvement on the board early is necessary but **not
++sufficient**. In the most recent observed pair of runs — both of which nailed
++the opening (first improvements at t=920 s and t=937 s) — both executors then
++fell into the same hole: after the first fast attempt, they spent the entire
++middle of the window locally tuning an already-good algorithm, and the second
++scored attempt did not start until t=3150 s and t=2641 s respectively
++(**~28–37 minutes with zero scoring activity**). The objective gap those
++idle stretches opened was larger than anything their final tuning recovered;
++both runs finished well behind the five-attempt exemplar pace despite good
++final latencies (≈ 5.1–5.2 ms). Rules that follow:
++
++- **After every completed scoring pass, decide the *next* scored candidate
++  before doing anything else.** If the next big idea needs more than ~10
++  minutes of local work, bank its smallest scoreable increment now (a
++  parameter change, a guard tweak, a layout A/B on the existing winner) and
++  score that while you build.
++- **Once your first fast candidate passes, a parameter sweep is always
++  available and always scoreable.** The winner's block/tile/transform size,
++  guard thresholds, and layout choices are all one-line changes that produce
++  *changed, correct, scoreable* code. In an observed run a T-size sweep
++  (T = 56→96) moved latency 5.2–8.6 ms — these sweeps are not busywork.
++- **Local timing cannot sharpen a plateau that the scorer's shared-card
++  noise (±15–30% run to run) dominates.** If your local A/B deltas are under
++  ~10%, scoring is the only measurement that matters; stop polishing locally
++  and spend the slot.
++- **If > ~15 minutes have passed with no scoring pass completed or in
++  flight, you are off cadence — score something changed immediately.**
++
+ ## Do not open with a long private prototyping phase
+ 
+ The mirror image of the idle-tail failure is the **idle head**: in an
+@@ -82,6 +112,30 @@
+   objective than a scored 2× improvement at t=12 min plus iteration from
+   there. Linear time weighting makes the whole first quarter of the window
+   count at full weight.
++
++## Endgame: the deadline cuts both ways
++
++The window does not end at "enough time for one more pass" — it ends when
++the attempt *completes*. In an observed run the executor started a scoring
++pass at t=3501 s; the evaluator was still running at t=3600 s, the attempt
++was recorded as failed (`evaluator did not finish`), and the run's last
++~100 s of preparation were wasted. Also, its *second* attempt of the hour
++had regressed to 262 ms — an unscored-risk change submitted with too few
++slots left to recover from a bad reading.
++
++- **Treat t ≈ 3400 s as the last safe start for a scoring pass** on this
++  family (a fast candidate's pass is 40–90 s; leave margin for a slow
++  stage). After that, do not launch a pass you cannot finish; prefer small,
++  certain changes over speculative ones as the deadline approaches.
++- **An attempt that cannot complete still costs the wall clock it
++  consumed.** Check the clock immediately before invoking the scorer, not
++  after.
++- **Late-window submissions should be the safest variants** (guard tweaks,
++  parameter points near the measured optimum), not unproven rewrites: a
++  failed or regressed final attempt cannot be recovered once slots run out.
++- **The last fully-passing snapshot is what counts.** Never let the working
++  `submission.py` hold an unverified experimental state at the deadline;
++  experiment on copies, keep the root file at the current best.
+ 
+ ## Ground rules (from the public contract)
+ 
+@@ -154,7 +208,9 @@
+   reference runs under a deterministic/TF32-off context, the plain library
+   path with normal (non-deterministic) fp32 settings may already be much
+   faster while staying within tolerance — a near-free first win. Check
+-  numerics headroom (see below) before relying on it.
++  numerics headroom (see below) before relying on it. (In one observed run
++  this free win did *not* materialize — same latency with flags changed —
++  so treat it as a cheap hypothesis to test, not a promise.)
+ - **Check the transformational-algorithm regime.** Estimate arithmetic cost of
+   the direct algorithm vs an asymptotically better one for the ranked shapes.
+   Conv2D with square kernel K and channels C on input S×S: direct cost
+@@ -199,8 +255,8 @@
+    non-contiguous after permute; using the NCHW-native layout removes them."
+ 2. **Implement the smallest change that tests it.** Keep the previous best
+    file untouched; work on a new candidate file. While the idea is larger,
+-   identify its first scoreable increment and score that increment instead
+-   of waiting for the whole design.
++   identify its first scoreable increment and score that increment instead of
++   waiting for the whole design.
+ 3. **Verify correctness cheaply first** — the scorer runs all tests before
+    timing, so a failed test is an early cheap signal. Diagnose by the
+    mechanism the algorithm relies on (FFT circular contamination →
+@@ -243,13 +299,21 @@
+ 
+ - Opening the window with ~20 minutes of unscored local prototyping before
+   the first scored attempt, or leaving large stretches of the window with
+-  no scoring pass in flight (see the cadence budget and the idle-head
+-  section above).
++  no scoring pass in flight (see the cadence budget and idle-head section
++  above).
++- **The mid-window plateau: after an early first success, disappearing into
++  25–35 minutes of local tuning with zero scoring activity** (see the
++  dedicated section — the two most recent observed runs both lost most of
++  their remaining headroom this way, despite perfect openings).
+ - Making only one or two scored attempts all hour. In an observed run with
+   exactly two passing attempts (t=1264 s and t=2658 s), the stretches
+   t=0–1224 s and t=1264–2612 s contained no scoring activity; the same
+   algorithm family scored five times by a sibling produced a better
+   objective.
++- **Starting a scoring pass too late to complete it.** An observed run
++  launched at t=3501 s, was cut off at t=3600 s with `evaluator did not
++  finish`, and lost the attempt; check the clock immediately before every
++  scorer invocation.
+ - Submitting the unchanged starter or unverified code as a scored candidate.
+ - Re-benchmarking the reference or an unchanged candidate to "confirm"
+   numbers (see the no-duplicate-submission rule).

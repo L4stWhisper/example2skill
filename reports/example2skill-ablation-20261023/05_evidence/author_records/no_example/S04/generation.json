@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "stage": 4,
+  "arm": "no_example",
+  "training_task": "conv2d_v2",
+  "generated": {
+    "skill_dir": "generated/gpu-kernel-opt",
+    "files": ["SKILL.md", "references/candidate-playbook.md"]
+  },
+  "base_skill": {
+    "source": "history/round-02/skill (stage-3 Skill)",
+    "files": ["SKILL.md", "references/candidate-playbook.md"]
+  },
+  "method": "Task-skill mode per meta-skill: fixed meta Skill M, evolved object is the task Skill S. This stage revised S using stage-3 (round-02) execution feedback from both repeats. One primary mechanism change (submission cadence via checkpoint submissions, targeting busy-but-unscored gaps) plus two secondary evidence-driven corrections (precision probe-first rule replacing the falsified float64 default; measurement isolation).",
+  "revision_summary": [
+    "Extended no-idle rule to explicitly forbid >15 min of unscored development and prescribe checkpoint submissions (EV-30, EV-31, EV-32).",
+    "Replaced 'default to float64 on long reductions' with probe-first procedure; documented both measured failure directions (EV-33).",
+    "Added measurement-isolation rule (own probes inflate official scores 2.2x measured) and view-instead-of-copy layout micro-optimization (EV-34).",
+    "Removed the unsupported '2-5x' quantification from the first-keeper milestone (milestone is about timing, not size).",
+    "Hard rules, bench command, deliverable contract, ladder shape unchanged (EV-01..10)."
+  ],
+  "no_gpu_work_executed_by_author": true,
+  "test_set_feedback_used": false,
+  "external_research": "none this stage",
+  "answer_exposure": "none"
+}

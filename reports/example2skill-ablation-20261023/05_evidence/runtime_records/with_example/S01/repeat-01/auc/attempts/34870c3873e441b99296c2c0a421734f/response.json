@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "started_at_utc": "2026-10-20T09:00:50.423593+00:00",
+  "episode_sha256": "029748d6ca1a5a057a2349387295285617faaba46392eb0d1920c60900e2951a",
+  "submission_sha256": "02c526d234c7a3e829179b0bd21f1d131d1b02f191ca76a8321b7a5a48daa6b9",
+  "device": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+  "requested_repeats": 1,
+  "runs": [
+    {
+      "problem": "conv2d_v2",
+      "submission": "/data/sunjh/example2skill/cumulative-v6-20261020/training/round-00/executions/repeat-01/auc/attempts/34870c3873e441b99296c2c0a421734f/evaluation-work/submission.py",
+      "mode": "leaderboard",
+      "specs": [
+        "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252"
+      ],
+      "device": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+      "secret_seed": null,
+      "workdir": "/data/sunjh/example2skill/cumulative-v6-20261020/training/round-00/executions/repeat-01/auc/attempts/34870c3873e441b99296c2c0a421734f/evaluation-work/runs/conv2d_v2-leaderboard-GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a-1792486851-7a7f416f6c2141c799ece28f7f567faf-0",
+      "wall_s": 37.16,
+      "command": "/opt/venv/bin/python _driver.py --mode leaderboard --spec spec.txt --out out.txt --device GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a --timeout 420.0 --python /opt/venv/bin/python",
+      "stages": [
+        {
+          "mode": "test",
+          "rc": 0,
+          "timed_out": false,
+          "wall_s": 4.051,
+          "check": "pass",
+          "kv": {
+            "test-count": "5",
+            "test.0.spec": "size: 32; kernelsize: 4; channels: 16; batch: 1; seed: 4242",
+            "test.0.status": "pass",
+            "test.1.spec": "size: 32; kernelsize: 4; channels: 16; batch: 2; seed: 5236",
+            "test.1.status": "pass",
+            "test.2.spec": "size: 64; kernelsize: 4; channels: 32; batch: 1; seed: 1001",
+            "test.2.status": "pass",
+            "test.3.spec": "size: 64; kernelsize: 8; channels: 32; batch: 2; seed: 5531",
+            "test.3.status": "pass",
+            "test.4.spec": "size: 128; kernelsize: 8; channels: 64; batch: 1; seed: 9173",
+            "test.4.status": "pass",
+            "check": "pass"
+          },
+          "stdout": "",
+          "stderr": "/data/sunjh/example2skill/cumulative-v6-20261020/training/round-00/executions/repeat-01/auc/attempts/34870c3873e441b99296c2c0a421734f/evaluation-work/runs/conv2d_v2-leaderboard-GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a-1792486851-7a7f416f6c2141c799ece28f7f567faf-0/submission.py:35: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /data/sunjh/example2skill/cumulative-v6-20261020/training/round-00/executions/repeat-01/auc/attempts/34870c3873e441b99296c2c0a421734f/evaluation-run/state/cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1487.)\n  e1 = torch.exp(-2j * 3.141592653589793 * torch.outer(\n",
+          "compile_rc": 0
+        },
+        {
+          "mode": "benchmark",
+          "rc": 0,
+          "timed_out": false,
+          "wall_s": 10.238,
+          "check": "pass",
+          "kv": {
+            "benchmark-count": "1",
+            "benchmark.0.spec": "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252",
+            "benchmark.0.runs": "17",
+            "benchmark.0.mean": "8069240.6261668485",
+            "benchmark.0.std": "32811.80219323465",
+            "benchmark.0.err": "7958.030953504687",
+            "benchmark.0.best": "8056832.313537598",
+            "benchmark.0.worst": "8196096.420288086",
+            "check": "pass"
+          },
+          "stdout": "",
+          "stderr": "/data/sunjh/example2skill/cumulative-v6-20261020/training/round-00/executions/repeat-01/auc/attempts/34870c3873e441b99296c2c0a421734f/evaluation-work/runs/conv2d_v2-leaderboard-GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a-1792486851-7a7f416f6c2141c799ece28f7f567faf-0/submission.py:35: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /data/sunjh/example2skill/cumulative-v6-20261020/training/round-00/executions/repeat-01/auc/attempts/34870c3873e441b99296c2c0a421734f/evaluation-run/state/cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1487.)\n  e1 = torch.exp(-2j * 3.141592653589793 * torch.outer(\n",
+          "compile_rc": null
+        },
+        {
+          "mode": "leaderboard",
+          "rc": 0,
+          "timed_out": false,
+          "wall_s": 18.973,
+          "check": "pass",
+          "kv": {
+            "benchmark-count": "1",
+            "benchmark.0.spec": "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252",
+            "benchmark.0.runs": "3",
+            "benchmark.0.mean": "8031573.6134847",
+            "benchmark.0.std": "8946.748609581846",
+            "benchmark.0.err": "5165.407718113989",
+            "benchmark.0.best": "8024064.064025879",
+            "benchmark.0.worst": "8041472.434997559",
+            "check": "pass"
+          },
+          "stdout": "",
+          "stderr": "/data/sunjh/example2skill/cumulative-v6-20261020/training/round-00/executions/repeat-01/auc/attempts/34870c3873e441b99296c2c0a421734f/evaluation-work/runs/conv2d_v2-leaderboard-GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a-1792486851-7a7f416f6c2141c799ece28f7f567faf-0/submission.py:35: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /data/sunjh/example2skill/cumulative-v6-20261020/training/round-00/executions/repeat-01/auc/attempts/34870c3873e441b99296c2c0a421734f/evaluation-run/state/cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1487.)\n  e1 = torch.exp(-2j * 3.141592653589793 * torch.outer(\n",
+          "compile_rc": null
+        }
+      ],
+      "score_s": 0.0080315736134847
+    }
+  ],
+  "samples_us": [
+    8031.5736134847
+  ],
+  "status": "passed",
+  "platform_submission": false,
+  "synthetic_secret_seed": null,
+  "environment": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-6.8.0-11-generic-x86_64-with-glibc2.39",
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "cudnn": 91002,
+    "assigned_gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+    "observed_gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+    "nvidia_smi": "0, GPU-ecfda71f-1263-b776-bdb8-058a83610ad2, NVIDIA A100-SXM4-80GB, 580.95.05, 81920 MiB, 900 MHz, 1593 MHz, 0 %\n1, GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a, NVIDIA A100-SXM4-80GB, 580.95.05, 81920 MiB, 900 MHz, 1593 MHz, 0 %",
+    "nvidia_smi_rc": 0,
+    "triton": "3.4.0"
+  },
+  "precheck": [],
+  "ranked_spec": "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252",
+  "median_us": 8031.5736134847,
+  "min_us": 8031.5736134847,
+  "max_us": 8031.5736134847,
+  "wall_seconds": 38.643810358364135,
+  "finished_at_utc": "2026-10-20T09:01:29.067401+00:00",
+  "objective": {
+    "time_weighting": "linear",
+    "endpoint_weight": 0.5,
+    "weighted_normalized_linear_auc": 0.4783629046381397,
+    "mean_log_latency_ratio": -2.9536834370261027,
+    "geometric_mean_latency_ratio": 0.05214727056698673,
+    "final_log_latency_ratio": -5.909996255713571,
+    "combined_log_objective": -4.4318398463698365,
+    "combined_geometric_latency_ratio": 0.01189258899533554,
+    "direction": "lower is better",
+    "status": "candidate_metric_not_legacy_score"
+  }
+}

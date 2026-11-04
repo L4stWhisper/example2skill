@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "task_id": "research-writing",
+  "task_family": "Evidence-grounded report writing",
+  "role": "author",
+  "executor_budget_seconds": 600,
+  "adapter": null,
+  "evaluator": {},
+  "files": {
+    "artifact/paper.md": "a0ed6d7e381c82e094aed9c9463bef5945af6e250e5d8f719d4206d93670fac4",
+    "brief.md": "e24c96cbc06025f02f4f665266b85eb3cf305b1f5acd207f6801a3514076acb9",
+    "platform-contract.md": "c9916a5b404c8eed9db324127d724d6190baaf6295b512f27870cfe578e5c75e",
+    "meta-skill/agents/openai.yaml": "a0b6a16e20e94e34809e85f89417f6d90155e476f69b9e957128934d9b21a77f",
+    "meta-skill/references/anytime.md": "aee04a61eb1b1d97921281765c1c82823848335b7eed52b2b0da4fc6230dc9a1",
+    "meta-skill/references/contracts.md": "c01a15855305efabaceea0a035b5e847a9fb3d75fd221417a875e7e08f1a418d",
+    "meta-skill/references/gpu-instantiation.md": "874491b63ae870185c99b7b88848c351b57a523513a852163da87de97e72b937",
+    "meta-skill/references/iteration.md": "7792d8ff02b47bcc4779f26c72568f1bb2fc5486a44eb604488228fa87a19870",
+    "meta-skill/scripts/bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+    "meta-skill/scripts/prepare_episode.py": "ed9337f4db7a43a9efee1647774426bcecab90f8232499726ea1ce6f4cff30c6",
+    "meta-skill/SKILL.md": "39a5aeca1fb3f23fd82a2c6254356252a4badd2a111d61f21e08417ed188b805",
+    "TASK.md": "dd7d147749ec022383d21e951603de4a66c9258c295367dee389fc460314e157"
+  },
+  "isolation": "allowlist_copy_only_not_os_sandbox",
+  "task_skill_present": false,
+  "meta_skill_present": true,
+  "task_input_kind": "public_contract_default"
+}

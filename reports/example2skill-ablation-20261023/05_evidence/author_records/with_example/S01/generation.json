@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 1,
+  "protocol_id": "cumulative-v6-20261020",
+  "generated_at": "2026-10-20",
+  "author_role": "task-skill author (M fixed, S iterated)",
+  "inputs_used": {
+    "exemplar": "artifact/submission.py",
+    "public_contract": ["TASK.md", "platform-contract.md", "protocol.json", "episode.json"],
+    "operator_files": ["ref/conv2d_py/task.py", "ref/conv2d_py/task.yml", "ref/conv2d_py/reference.py", "ref/conv2d_py/submission.py", "tools/bench.py"],
+    "meta_skill": "meta-skill/SKILL.md (+ references/gpu-instantiation.md, references/anytime.md)",
+    "history": "none available in this package (v6 round-00; v5 evidence superseded and excluded)"
+  },
+  "outputs": {
+    "skill": ["generated/gpu-kernel-opt/SKILL.md", "generated/gpu-kernel-opt/references/evaluation.md", "generated/gpu-kernel-opt/references/conv2d-fft-example.md"],
+    "author_records": ["inferred-task.md", "evidence.json", "changes.json", "generation.json"],
+    "executor_input": "executor-task.md"
+  },
+  "status": "draft_unverified",
+  "gpu_work_performed": false,
+  "web_research": [],
+  "answer_exposure": "none",
+  "contamination": "none",
+  "notes": "Skill encodes current protocol objective (log-latency-endpoint per protocol.json, not legacy reference-dominated AUC), continuous 3600s window with no per-command caps, coordinator-provided baseline, and isolated parallel executors. Algorithm knowledge from the exemplar is expressed as conditional, evidence-typed hypotheses; the exemplar source and constants are not reproduced."
+}

@@ -1,0 +1,14 @@
+# Local model credentials; commit only the empty template.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+__pycache__/
+*.pyc
+.cache/
+.pytest_cache/
+.test-work/
+pytest-cache-files-*/
+outputs/gpu/operations/

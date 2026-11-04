@@ -1,0 +1,20 @@
+{
+  "time": 1792567694.4895282,
+  "reason": "author records in generated/ instead of author root",
+  "previous_status": {
+    "phase": "blocked_or_failed",
+    "updated_at": 1792563541.0911644,
+    "error": "RuntimeError: Missing author evidence: inferred-task.md"
+  },
+  "patch_files": {
+    "cumulative_recovery_runner.py": "c22b011341ffdab9f2d75b94d7a583e425939345a71b8ad0048bbf9913e22e5e",
+    "author_delivery.py": "f5b6761d9155b1c999110c8942c456799ed9ead87bfd1e7aa68b0b59f9e7b7d0"
+  },
+  "original_runner_unchanged": true,
+  "pre_recovery_stage2_skill_hashes": {
+    "SKILL.md": "0bbe151e9bd367cd2fec541d95746b67c10df7c1302cc38e9b2765f112261ddd",
+    "references/candidate-playbook.md": "c6bc2ab0de4c3cd01cb9dd27b82d554be5acc6a74870d26b5809ccb0b019f028"
+  },
+  "completed_executor_episodes_repeated": false,
+  "author_model_called_again": false
+}

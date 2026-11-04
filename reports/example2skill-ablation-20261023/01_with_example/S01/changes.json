@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 1,
+  "mode": "task-skill",
+  "skill_generated": {
+    "path": "generated/gpu-kernel-opt",
+    "files": [
+      "generated/gpu-kernel-opt/SKILL.md",
+      "generated/gpu-kernel-opt/references/evaluation.md",
+      "generated/gpu-kernel-opt/references/conv2d-fft-example.md"
+    ]
+  },
+  "changes": [
+    {
+      "change": "Initial task Skill created (stage 1 of 5; no prior S in this chain).",
+      "evidence": "Exemplar artifact/submission.py (overlap-save FFT Conv2D with guarded fallback) + public contract (platform-contract.md, task.yml, tools/bench.py) + protocol.json (3600s continuous window, log-latency-endpoint objective, budget_only command policy, parallel isolated executors).",
+      "expected_behavior": "Executor orients on the contract, lands a correct guarded candidate early (backend flag or algorithm-regime choice per cost model), then iterates measured hypotheses for the full 3600s window instead of stopping early; avoids the 'stream' substring and non-official timing."
+    },
+    {
+      "change": "Encoded protocol corrections explicitly: coordinator-provided same-card reference baseline (do not re-profile reference), no per-command/profiler caps (removed legacy 120s/300s/30s framing), repeat=1 fixed, early handoff continues the same session, concurrent executors isolated.",
+      "evidence": "TASK.md lines 15-26; protocol.json fields executor_seconds/require_full_window/executor_command_policy/parallel_repeats; meta-skill/references/anytime.md guidance that old AUC-objective experience must not carry over.",
+      "expected_behavior": "No executor time spent re-measuring reference; no self-imposed command timeouts; no early termination."
+    },
+    {
+      "change": "Put algorithm guidance in conditional, evidence-typed form: FFT-vs-direct cost model as a falsifiable hypothesis with fallback guards, instance parameters (transform size) as sweep targets rather than constants; example constants (_BLOCK=64) deliberately not canonized.",
+      "evidence": "Evidence cards E1, E3, E6; meta-skill/references/gpu-instantiation.md rule against deriving 'always use algorithm X' from one example.",
+      "expected_behavior": "Executor prototypes and measures rather than copying a fixed algorithm/constants; guards keep correctness on non-ranked shapes."
+    },
+    {
+      "change": "Kept the full example answer out of the Skill: no source listing of artifact/submission.py, no answer tables, no task-specific seed/solution data; only the shared mechanism (cross-correlation flip, overlap-save valid tail, rfft layout, precision caveats) is described as domain knowledge.",
+      "evidence": "TASK.md constraint 'Do not include the full example answer'; meta-skill SKILL.md sections on minimal rule sets and no answer smuggling.",
+      "expected_behavior": "Skill is usable for the operator family without leaking the exemplar solution verbatim."
+    },
+    {
+      "change": "executor-task.md contains only public task requirements (contract, constraints, scoring command, window policy); no algorithm hints, no exemplar references, no author context.",
+      "evidence": "episode.json task_input_kind=public_contract_default; meta-skill iteration protocol requirement for a clean X.",
+      "expected_behavior": "Future executors receive X + S only, satisfying isolation."
+    }
+  ],
+  "not_changed": [
+    "Public evaluator, oracle, task files, bench.py — untouched per contract.",
+    "Meta-skill M — this experiment iterates S only (task-skill mode)."
+  ],
+  "unverified": [
+    "No GPU execution performed in the author role (per TASK.md); all performance claims in the Skill are hypotheses conditioned on measurement, not measured results.",
+    "No history/ directory was available in this v6 round-00 package; stage-1 Skill is derived from the single exemplar plus contract.",
+    "Executor behavioral predictions (full-window search, no early stop) await stage-1 executor runs."
+  ]
+}

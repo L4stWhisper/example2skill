@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "started_at_utc": "2026-10-20T12:53:59.409781+00:00",
+  "episode_sha256": "029748d6ca1a5a057a2349387295285617faaba46392eb0d1920c60900e2951a",
+  "submission_sha256": "1b0384d5c4314b24e517fbdf17021f2ad20808a7f85eba37ea17459468687eae",
+  "device": "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2",
+  "requested_repeats": 1,
+  "runs": [
+    {
+      "problem": "conv2d_v2",
+      "submission": "/data/sunjh/example2skill/cumulative-v6-20261020/training/round-04/executions/repeat-00/auc/attempts/56c807870c4743ee82f89c872002c6b1/evaluation-work/submission.py",
+      "mode": "leaderboard",
+      "specs": [
+        "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252"
+      ],
+      "device": "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2",
+      "secret_seed": null,
+      "workdir": "/data/sunjh/example2skill/cumulative-v6-20261020/training/round-04/executions/repeat-00/auc/attempts/56c807870c4743ee82f89c872002c6b1/evaluation-work/runs/conv2d_v2-leaderboard-GPU-ecfda71f-1263-b776-bdb8-058a83610ad2-1792500840-ae7490d5d7ab49ad998a568ddfa01edc-0",
+      "wall_s": 35.79,
+      "command": "/opt/venv/bin/python _driver.py --mode leaderboard --spec spec.txt --out out.txt --device GPU-ecfda71f-1263-b776-bdb8-058a83610ad2 --timeout 420.0 --python /opt/venv/bin/python",
+      "stages": [
+        {
+          "mode": "test",
+          "rc": 0,
+          "timed_out": false,
+          "wall_s": 3.87,
+          "check": "pass",
+          "kv": {
+            "test-count": "5",
+            "test.0.spec": "size: 32; kernelsize: 4; channels: 16; batch: 1; seed: 4242",
+            "test.0.status": "pass",
+            "test.1.spec": "size: 32; kernelsize: 4; channels: 16; batch: 2; seed: 5236",
+            "test.1.status": "pass",
+            "test.2.spec": "size: 64; kernelsize: 4; channels: 32; batch: 1; seed: 1001",
+            "test.2.status": "pass",
+            "test.3.spec": "size: 64; kernelsize: 8; channels: 32; batch: 2; seed: 5531",
+            "test.3.status": "pass",
+            "test.4.spec": "size: 128; kernelsize: 8; channels: 64; batch: 1; seed: 9173",
+            "test.4.status": "pass",
+            "check": "pass"
+          },
+          "stdout": "",
+          "stderr": "",
+          "compile_rc": 0
+        },
+        {
+          "mode": "benchmark",
+          "rc": 0,
+          "timed_out": false,
+          "wall_s": 9.693,
+          "check": "pass",
+          "kv": {
+            "benchmark-count": "1",
+            "benchmark.0.spec": "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252",
+            "benchmark.0.runs": "4",
+            "benchmark.0.mean": "5441024.0650177",
+            "benchmark.0.std": "9329.041618982943",
+            "benchmark.0.err": "4664.5208094914715",
+            "benchmark.0.best": "5428224.086761475",
+            "benchmark.0.worst": "5449728.012084961",
+            "check": "pass"
+          },
+          "stdout": "",
+          "stderr": "",
+          "compile_rc": null
+        },
+        {
+          "mode": "leaderboard",
+          "rc": 0,
+          "timed_out": false,
+          "wall_s": 18.426,
+          "check": "pass",
+          "kv": {
+            "benchmark-count": "1",
+            "benchmark.0.spec": "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252",
+            "benchmark.0.runs": "3",
+            "benchmark.0.mean": "5448704.083760579",
+            "benchmark.0.std": "6394.888467956331",
+            "benchmark.0.err": "3692.090578412221",
+            "benchmark.0.best": "5443583.965301514",
+            "benchmark.0.worst": "5455872.058868408",
+            "check": "pass"
+          },
+          "stdout": "",
+          "stderr": "",
+          "compile_rc": null
+        }
+      ],
+      "score_s": 0.005448704083760579
+    }
+  ],
+  "samples_us": [
+    5448.704083760579
+  ],
+  "status": "passed",
+  "platform_submission": false,
+  "synthetic_secret_seed": null,
+  "environment": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-6.8.0-11-generic-x86_64-with-glibc2.39",
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "cudnn": 91002,
+    "assigned_gpu_uuid": "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2",
+    "observed_gpu_uuid": "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2",
+    "nvidia_smi": "0, GPU-ecfda71f-1263-b776-bdb8-058a83610ad2, NVIDIA A100-SXM4-80GB, 580.95.05, 81920 MiB, 900 MHz, 1593 MHz, 0 %\n1, GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a, NVIDIA A100-SXM4-80GB, 580.95.05, 81920 MiB, 900 MHz, 1593 MHz, 0 %",
+    "nvidia_smi_rc": 0,
+    "triton": "3.4.0"
+  },
+  "precheck": [],
+  "ranked_spec": "size: 256; kernelsize: 32; channels: 128; batch: 1; seed: 6252",
+  "median_us": 5448.704083760579,
+  "min_us": 5448.704083760579,
+  "max_us": 5448.704083760579,
+  "wall_seconds": 37.277045900933444,
+  "finished_at_utc": "2026-10-20T12:54:36.686827+00:00",
+  "objective": {
+    "time_weighting": "linear",
+    "endpoint_weight": 0.5,
+    "weighted_normalized_linear_auc": 0.17775612296871998,
+    "mean_log_latency_ratio": -5.065798275001654,
+    "geometric_mean_latency_ratio": 0.006308872676780516,
+    "final_log_latency_ratio": -6.317835991386356,
+    "combined_log_objective": -5.6918171331940055,
+    "combined_geometric_latency_ratio": 0.003373457375094147,
+    "direction": "lower is better",
+    "status": "candidate_metric_not_legacy_score"
+  }
+}

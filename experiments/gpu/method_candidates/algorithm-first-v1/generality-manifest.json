@@ -1,0 +1,19 @@
+{
+  "version": "generality-20261025",
+  "status": "frozen_for_gpu_method_experiment",
+  "files": {
+    "SKILL.md": "c0e18c037466c21f2b5ef822af7a6f686159f5597770d902a617ead593b214bb",
+    "agents/openai.yaml": "a0b6a16e20e94e34809e85f89417f6d90155e476f69b9e957128934d9b21a77f",
+    "references/anytime.md": "a5e29f7fc4a61b72cf5bdcd810b78ff306af44c288e124e971c218774edb1d60",
+    "references/contracts.md": "64c8cbefd1183ed0af8905c140f8f598601ef46da980efed6805c42cb862ca2a",
+    "references/gpu-instantiation.md": "788b959d8d648c41f4e3abfdcaf1d51a390a62aad98430b74a791061e100d592",
+    "references/iteration.md": "9ac26959722022f8fd8d1730e7914942c9e4182fa0da24f089eff013d1c80c5a",
+    "scripts/prepare_episode.py": "e761a5a71fd35283429291b2744a3b26d983e3cd4049385e6ef43bcf66786571",
+    "adapters/gpumode/bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851"
+  },
+  "old_markdown_chars": 14996,
+  "new_markdown_chars": 7572,
+  "gpu_scorer_unchanged": true,
+  "validation": "50 tests plus real GLM/DeepSeek synthetic writing replay and derived probe; not a transfer benchmark",
+  "experiment_id": "cumulative-general-meta-v1-20261025"
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "id": "EV-01-pipeline-stop-on-first-failure",
+      "source": "scorer/gpumode_scorer/eval_runner.py, ref/eval.py, tools/bench.py accepted_score()",
+      "status": "observed_in_public_contract",
+      "observation": "Leaderboard pipeline runs test -> benchmark -> leaderboard stages; bench.py rejects any run whose stage list is incomplete or any stage failed/non-zero/timeout; score is benchmark.0.mean of the single ranked row.",
+      "mechanism": "Only complete passing pipelines produce a valid score; a candidate failing any earlier stage yields nothing even if fast.",
+      "rule": "Correctness first: every candidate must pass the full official pipeline before it can become the best; keep last passing version as fallback.",
+      "guard": "Never treat a partial stage pass or a quick informal timing as a keeper.",
+      "falsifier": "A run report with status=passed but missing stages.",
+      "probe": "Deliberately submit a failing correctness candidate and confirm bench.py returns status=failed."
+    },
+    {
+      "id": "EV-02-static-precheck-stream",
+      "source": "platform-contract.md, scorer/gpumode_scorer/precheck.py",
+      "status": "observed_in_public_contract",
+      "observation": "Snapshot rejects empty, non-UTF-8, >1MB, wrong-extension submissions and the case-insensitive substring 'stream' anywhere including comments.",
+      "mechanism": "Static precheck runs before any GPU work; a trivially rejected candidate wastes a full write+score cycle.",
+      "rule": "Check submission.py against static constraints (grep -i stream, size, encoding) before every official run.",
+      "guard": "Applies to comments and identifier names too; e.g. torch.cuda.Stream is unusable.",
+      "falsifier": "A submission containing 'stream' (any case) passing precheck.",
+      "probe": "grep -i stream submission.py before each submission."
+    },
+    {
+      "id": "EV-03-timing-evasion-forbidden",
+      "source": "platform-contract.md, meta-skill/references/gpu-instantiation.md",
+      "status": "observed_in_public_contract",
+      "observation": "Contract forbids moving computation out of the measured call, caching input-specific answers, altering backend flags, or extra execution queues to evade timing; legitimate compilation and reusable scratch memory allowed.",
+      "mechanism": "Scorer clears L2, regenerates seeded inputs and rechecks correctness per leaderboard run, so cached answers and out-of-window work are both illegal and detectable.",
+      "rule": "All per-input computation inside the measured call; only ahead-of-time compilation and input-independent scratch buffers outside.",
+      "guard": "No dummy GPU warm-up loops beyond normal JIT/scorer warm-up.",
+      "falsifier": "Any candidate passing while caching input-specific results.",
+      "probe": "Submit a caching variant only to confirm rejection; never keep it."
+    },
+    {
+      "id": "EV-04-single-3600s-window",
+      "source": "protocol.json (executor_seconds=3600, require_full_window=true, executor_command_policy=budget_only), TASK.md",
+      "status": "observed_in_public_contract",
+      "observation": "Each executor has one continuous 3600 s total deadline; early handoff continues in the same session; no coordinator per-command caps; objective is log-latency-endpoint with endpoint weight 0.5 and linear time weighting.",
+      "mechanism": "Score combines final latency with time-weighted improvement, so early correct improvements and continued search both matter; removed 120s/300s/30s caps must not be re-encoded.",
+      "rule": "Skill instructs continuous hypothesize->implement->verify->record until the deadline, with only a final-confirmation reserve; no stopping on 'good enough'.",
+      "guard": "Never advise early termination or per-command time limits; never advise re-submitting identical code to fish for noise.",
+      "falsifier": "Executor stops early with headroom and protocol marks the window under-used.",
+      "probe": "Stage-1 executor logs: check search continued to ~3600 s."
+    },
+    {
+      "id": "EV-05-reference-baseline-handoff",
+      "source": "protocol.json (reference_precomputed_handoff=true), TASK.md",
+      "status": "observed_in_public_contract",
+      "observation": "Coordinator measures the reference outside the search budget and hands every executor its same-card baseline; the hour is for improving candidates.",
+      "mechanism": "Re-profiling the unchanged reference consumes candidate-improvement budget for no information.",
+      "rule": "Skill says: use handed baseline L_ref as t=0 best; do not re-optimize or repeatedly profile unchanged reference.",
+      "guard": "Quick sanity check allowed if environment suspicion arises, not routine re-measurement.",
+      "falsifier": "Evidence that reference re-measurement improved the candidate score.",
+      "probe": "Executor time log: fraction of window spent on reference profiling."
+    },
+    {
+      "id": "EV-06-repeat-1-protocol",
+      "source": "meta-skill/references/gpu-instantiation.md, protocol.json",
+      "status": "observed_in_public_contract",
+      "observation": "The one-hour protocol fixes --repeat 1 per official bench run; --repeat 3 commands in the generic docs are ordinary demonstration, not this protocol.",
+      "mechanism": "Scoring must stay on one fixed protocol for comparability; extra repeats spend budget without a valid score.",
+      "rule": "Skill fixes the official command with --repeat 1 and new output paths.",
+      "guard": "bench.py refuses overwriting outputs; each candidate gets a fresh results path.",
+      "falsifier": "Protocol accepting multi-repeat candidate scores.",
+      "probe": "Candidate receipts show requested_repeats=1."
+    },
+    {
+      "id": "EV-07-conv2d-contract",
+      "source": "ref/conv2d_py/{task.yml,reference.py,submission.py}, ref/utils.py",
+      "status": "observed_in_public_contract",
+      "observation": "Training operator conv2d_v2: fp32, no padding/stride, C_out=C_in=C, tolerance rtol=atol=1e-3, 5 tests + 5 benchmark rows, ranked row size=256/K=32/C=128/B=1; starter writes into provided output buffer and returns it; checker compares returned tensor to deterministic-context reference.",
+      "mechanism": "Ranked row is compute-heavy (K=32, C=128), so algorithm/backend selection dominates over small tuning; tolerance 1e-3 gives limited precision headroom, shape-dependent.",
+      "rule": "Skill points at the public task.yml, recommends matching starter output convention, and treats precision tricks as legitimate only if all stages pass per shape.",
+      "guard": "Do not hard-code shapes/seeds; public seeds are probes.",
+      "falsifier": "A precision trick passing one shape but failing another.",
+      "probe": "Run full pipeline after every precision-affecting change."
+    },
+    {
+      "id": "EV-08-parallel-isolated-executors",
+      "source": "protocol.json (parallel_repeats=true, two GPU UUIDs), TASK.md",
+      "status": "observed_in_public_contract",
+      "observation": "Two fresh executors run concurrently on separate GPUs, cannot exchange code/context/results, each with its own same-card baseline.",
+      "mechanism": "Cross-card or cross-executor measurements are non-comparable; noise and contention differ per card.",
+      "rule": "Skill: compare candidates only against own-card measurements; record device/versions.",
+      "guard": "No shared 'leaderboard' claims from local runs.",
+      "falsifier": "Evidence that cross-card latency thresholds transferred.",
+      "probe": "Executor logs record observed GPU UUID via bench.py environment block."
+    },
+    {
+      "id": "EV-09-optimization-candidate-ladder",
+      "source": "general GPU kernel optimization knowledge (external prior: cuDNN/cuBLAS behavior, Triton, im2col/GEMM, FFT convolution complexity, Winograd applicability)",
+      "status": "external_prior",
+      "observation": "Not derived from any artifact (none provided) or run; standard domain knowledge about conv optimization routes and their shape-dependent trade-offs.",
+      "mechanism": "Compute-bound large-K convolutions favor GEMM-style or FFT reformulations; small-K favor Winograd; library routes and layout changes are cheap first steps; compile time counts against the search budget.",
+      "rule": "Playbook orders candidates by cost: library route -> precision-within-tolerance -> Triton -> algorithmic reformulation -> micro-optimization, each as a falsifiable hypothesis.",
+      "guard": "Explicitly labeled external prior, not measured; shape/device dependent — verify per ranked spec.",
+      "falsifier": "Stage-1 executor feedback showing the ladder ordering wastes time or mispredicts bottlenecks.",
+      "probe": "Stage-1 executor traces: which rungs produced the first valid improvements."
+    },
+    {
+      "id": "EV-10-no-history-this-round",
+      "source": "TASK.md (stage 1/5, use available same-arm history), directory listing",
+      "status": "observed_now",
+      "observation": "No history/ directory or prior same-arm stage evidence exists in this round-00 author bundle; this is the first stage of the no_example arm.",
+      "mechanism": "Skill v1 cannot cite training feedback; it is contract + external prior only.",
+      "rule": "changes.json records creation-from-contract with zero feedback-based revisions; future stages will revise from executor feedback.",
+      "guard": "Do not fabricate historical evidence or cite the superseded cumulative-v5 arm (excluded by protocol).",
+      "falsifier": "Discovery of same-arm history that was overlooked.",
+      "probe": "Directory scan of the author bundle (done: absent)."
+    }
+  ]
+}

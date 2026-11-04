@@ -1,0 +1,15 @@
+{
+  "base": "/data/sunjh/example2skill/lab-direct-v1",
+  "image": "e2s-lab-runtime:v1",
+  "gpu_index": 0,
+  "gpu_uuid": "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2",
+  "max_rounds": 3,
+  "author_seconds": 3600,
+  "review_seconds": 1800,
+  "executor_seconds": 86400,
+  "evaluation_seconds": 3600,
+  "repeats": 3,
+  "target_ratio": 1.0,
+  "author_base_url": "http://127.0.0.1:18083/v1",
+  "policy": "Author autonomously uses the example case, Conv2D experiments, and current/history GPU Skills to directly improve a general task Skill. General technical research allowed. M frozen; Histogram sealed. Stop on target or round cap. No evaluator edits."
+}

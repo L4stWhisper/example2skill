@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+base=/root/autodl-tmp/example2skill
+export PATH="$base/runtime/node-v24.21.0-linux-x64/bin:$base/runtime/dsh/node_modules/.bin:/root/miniconda3/bin:/usr/local/cuda/bin:/usr/bin:/bin:/usr/sbin"
+export PYTHONPATH="$base/runtime/python"
+cd "$base/direct-v1/heldout/histogram-v1"
+exec /root/miniconda3/bin/python heldout.py >> coordinator.log 2>&1

@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "artifact_absent": true,
+  "meta_skill_unchanged": true,
+  "public_inputs_unchanged": true,
+  "models_budgets_and_hardware_match_v6": true,
+  "prior_arm_feedback_excluded": true
+}

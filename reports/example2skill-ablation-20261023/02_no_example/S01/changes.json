@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "changes": [
+    {
+      "change": "Created generated/gpu-kernel-opt/SKILL.md from scratch: continuous one-hour candidate-search loop, hard legality rules, official bench command with --repeat 1, stopping-only-at-deadline requirement, deadline deliverables.",
+      "evidence": ["EV-01", "EV-02", "EV-03", "EV-04", "EV-05", "EV-06", "EV-08"],
+      "rationale": "First stage of no_example arm; no prior Skill and no training history exist, so the Skill is derived from the public contract and protocol only.",
+      "expected_behavior": "Executor keeps proposing, officially scoring and recording candidates until ~3600 s; every keeper passes the full pipeline; no time wasted on reference re-profiling or precheck-rejectable files."
+    },
+    {
+      "change": "Created generated/gpu-kernel-opt/references/candidate-playbook.md: cost-model-first bottleneck analysis, cost-ordered candidate ladder (library route -> precision -> Triton -> algorithmic reformulation -> micro-optimization), failure-diagnosis table, evaluator facts summary.",
+      "evidence": ["EV-07", "EV-09"],
+      "rationale": "General conv/GPU optimization knowledge as explicitly-labeled external priors; conv2d_v2 ranked row (K=32, C=128) is compute-heavy, so algorithm-level candidates matter more than constant tuning.",
+      "expected_behavior": "Executor picks falsifiable hypotheses in expected-value order and diagnoses failures by symptom instead of thrashing."
+    },
+    {
+      "change": "Deliberately NOT encoded: removed 120s/300s/30s per-command caps (protocol executor_command_policy=budget_only), old AUC-protocol claims, any task-specific answer tables, constants tuned to the training shapes, or reference-optimization instructions.",
+      "evidence": ["EV-04", "EV-05", "EV-10"],
+      "rationale": "TASK.md and protocol.json forbid encoding removed caps and task-specific answers; objective is defined by protocol, not old Skills' claims.",
+      "expected_behavior": "Executor faces no fabricated per-command limits and cannot shortcut via encoded answers."
+    },
+    {
+      "change": "Author records written outside the Skill: inferred-task.md, executor-task.md (pure public task input), evidence.json, generation.json, changes.json.",
+      "evidence": ["EV-10", "meta-skill/references/contracts.md"],
+      "rationale": "Meta-skill requires research records kept out of the Skill and a pure executor input without answer leakage.",
+      "expected_behavior": "Future executor receives only public requirements plus the Skill; no example, author context or history leaks."
+    }
+  ],
+  "history_used": "none; stage 1/5, no same-arm history directory exists",
+  "single_mechanism_change": "n/a (initial creation round; no feedback available to target a gap)"
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 4,
+  "evidence_cards": [
+    {
+      "id": "E1",
+      "title": "Idle head: deferring first scored attempt ~20 min costs objective even with an excellent algorithm",
+      "source": "history/round-02/executions/repeat-00/auc/auc.json; result.json",
+      "observation": "Repeat-00's first scored attempt started at t=1223.7 s (completed 1263.6 s, 6.35 ms vs 2935 ms baseline, ~460x). No scoring activity in t=0-1224 s. Combined log objective -5.07.",
+      "mechanism_hypothesis": "The executor prototyped and locally timed before contacting the scorer; linear time weighting makes early scored improvements dominate the AUC term, so an unscored opening quarter is pure loss even if the first attempt is already excellent.",
+      "transferable_decision": "Cap the unscored opening: scoring pipeline validated by ~10 min with a trivially correct candidate; first real improvement scored by ~10-15 min; first scored candidate needs only correctness plus any speedup.",
+      "applicability": "Any time-weighted scored-curve objective.",
+      "exit_condition": "If scoring passes were ruinously expensive or the first correct candidate were unachievable early, a longer opening could be justified.",
+      "evidence_class": "measured_now (author inspection of executor artifacts)",
+      "verifiable_prediction": "Stage-4 executors with first scored attempt before ~15 min should score better than ones first scoring after ~20 min, algorithm quality held equal."
+    },
+    {
+      "id": "E2",
+      "title": "Pacing beats first-attempt quality under the log-latency-endpoint objective",
+      "source": "history/round-02/executions/repeat-01/auc/auc.json; result.json",
+      "observation": "Repeat-01's first attempt (t=694.7 s) was 1.16 ms — 180x slower than repeat-00's first attempt (6.35 ms) — yet repeat-01's combined log objective (-5.43) beat repeat-00's (-5.07) via five scored improvements at t=695/1070/1794/2671/3530 s.",
+      "mechanism_hypothesis": "The objective integrates the scored best-so-far curve with linear time weight; an early mediocre improvement held while iterating dominates a late excellent one.",
+      "transferable_decision": "Score early with whatever is correct and faster; refine in later slots.",
+      "applicability": "This task family's protocol objective.",
+      "exit_condition": "None observed.",
+      "evidence_class": "measured_now",
+      "verifiable_prediction": "Runs with >=4 distinct scored improvements spread across the window outperform runs with <=2, regardless of first-attempt latency."
+    },
+    {
+      "id": "E3",
+      "title": "Scoring-pass cost is dominated by the candidate's own speed: ~40 s for fast candidates, ~2.5-3 min for slow ones",
+      "source": "history/round-02/executions/*/attempts/*/response.json runs[0].wall_s; history/round-01 repeat-00 response.json (151.4 s)",
+      "observation": "Round-02 pass wall times: 35.6 s (repeat-00 attempt 0), 40.1-58.4 s (repeat-01 attempts). Round-01's 151.4 s figure came from a run with a slow candidate.",
+      "mechanism_hypothesis": "Fixed pipeline overhead is small; the benchmark/leaderboard stages time the candidate itself, so pass cost scales with candidate latency.",
+      "transferable_decision": "Plan slot capacity from the executor's own measured pass cost, expect it to shrink as candidates improve, and spend slots generously (~1 per 5-10 min once fast).",
+      "applicability": "This scorer architecture.",
+      "exit_condition": "If the scorer changes to fixed-cost stages, the 40 s figure would not hold.",
+      "evidence_class": "measured_now",
+      "verifiable_prediction": "Stage-4 executors measuring their own first validation pass will see <1 min per pass once candidates are in the millisecond range."
+    },
+    {
+      "id": "E4",
+      "title": "Stage-3 Skill rules that executors already obey should not be re-litigated",
+      "source": "history/round-02 executions (both repeats)",
+      "observation": "Zero duplicate submission shas; no starter submission; both finals rebuild weight spectra per call; TF32 rejected via measured error ratio 432; guard-and-fallback with shape-only dispatch present in both finals; no reference re-benchmarking reported.",
+      "mechanism_hypothesis": "The stage-2/3 rules are internalized; the remaining decision gaps are pacing-related (idle head, sparse middle).",
+      "transferable_decision": "Keep those rules byte-stable; spend the one-mechanism-per-round change on the pacing gap.",
+      "applicability": "This chain.",
+      "exit_condition": "If a future round regresses on one of these behaviors, re-open it.",
+      "evidence_class": "measured_now",
+      "verifiable_prediction": "None needed; carried as not_changed in changes.json."
+    },
+    {
+      "id": "E5",
+      "title": "Carried-over evidence (unchanged, from earlier rounds)",
+      "source": "history/round-00 and round-01 executions; summarized in history/round-01/author/changes.json",
+      "observation": "Starter fails oracle (TF32 default vs deterministic TF32-off reference); fresh-inputs-per-iteration makes value-keyed caches useless (3.3 ms cached vs 5.4 ms fresh); duplicate submissions waste ~40 s slots; TF32 error/tolerance ratio 432 vs FFT route 0.74; layout choices are measured facts (channels-last +2.4 ms); T-sweeps move latency 10-45%; single-scored-attempt runs lose to multi-attempt siblings.",
+      "transferable_decision": "All encoded as stage-2/3 Skill rules, kept unchanged this round.",
+      "evidence_class": "measured_now (prior rounds, executor artifacts)"
+    }
+  ],
+  "answer_exposure": {
+    "full_example_code_in_skill": false,
+    "task_specific_answer_tables_in_skill": false,
+    "example_specific_constants_in_skill": "none; the worked FFT reference explains the mechanism and cost rule, not the artifact's tuned parameters",
+    "notes": "The Skill cites observed run timestamps and speedup magnitudes as evidence for pacing rules; these are process facts, not answers to any operator instance."
+  },
+  "research_sources": [
+    {
+      "url": null,
+      "what": "No web research performed this stage; all evidence from local history artifacts and public contract files.",
+      "used_for": "stage-4 Skill revision"
+    }
+  ],
+  "gpu_work_performed_by_author": false
+}

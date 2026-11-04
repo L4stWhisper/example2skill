@@ -1,0 +1,17 @@
+{
+  "status": "failed",
+  "submission_sha256": "fee1e74d1a8ea52d2721e4d5be4c4773d597920fc18ab41a57944d4c64c3f746",
+  "error": "RuntimeError: evaluator did not finish: /data/sunjh/example2skill/cumulative-v6-20261020/training/round-03/executions/repeat-00/auc/attempts/22d33496da444f789f1f4c2802158b7b/evaluation-run/receipt.json",
+  "objective": {
+    "time_weighting": "linear",
+    "endpoint_weight": 0.5,
+    "weighted_normalized_linear_auc": 0.25671302965612697,
+    "mean_log_latency_ratio": -4.730880247618025,
+    "geometric_mean_latency_ratio": 0.008818704978148498,
+    "final_log_latency_ratio": -6.353733591594746,
+    "combined_log_objective": -5.542306919606386,
+    "combined_geometric_latency_ratio": 0.0039174790967760826,
+    "direction": "lower is better",
+    "status": "candidate_metric_not_legacy_score"
+  }
+}

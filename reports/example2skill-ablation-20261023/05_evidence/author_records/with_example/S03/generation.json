@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "stage": 3,
+  "mode": "task-skill",
+  "date": "2026-10-20",
+  "author_model": "glm-5.3",
+  "base_skill": {
+    "path": "history/round-01/skill/",
+    "SKILL.md_sha256": "40452b8ff82f13f5b4419f10fa417aa725cdc2ee2918f281cf313cdc7cea2416"
+  },
+  "generated_skill": {
+    "path": "generated/gpu-kernel-opt/",
+    "files": [
+      "generated/gpu-kernel-opt/SKILL.md",
+      "generated/gpu-kernel-opt/references/evaluation.md",
+      "generated/gpu-kernel-opt/references/conv2d-fft-example.md"
+    ]
+  },
+  "inputs_used": [
+    "artifact/submission.py (example A*, inspected for mechanism only; not copied into the Skill)",
+    "protocol.json (stage 3, objective, budget, executor policy)",
+    "platform-contract.md (public contract)",
+    "ref/conv2d_py/{task.py, task.yml} (public task definition)",
+    "meta-skill/SKILL.md (fixed method M, task-skill mode)",
+    "history/round-00 and history/round-01: skills, diffs, changes.json, repeat summaries, per-repeat results, AUC curves/events, attempt responses, final submissions"
+  ],
+  "iteration_record": {
+    "outer_pattern": "task-skill: fixed meta-skill M; the task Skill S is the evolution target",
+    "stages_completed": 2,
+    "history_available": "round-00 and round-01, both repeats each (all_previous_same_chain_training_stages_and_both_executions)",
+    "signal_used_this_round": "decision-gap analysis of round-01 executions: repeat-00 single-scored-attempt failure (cadence) vs repeat-01 four-attempt success; secondary: report-describes-code flag"
+  },
+  "change_policy": "One mechanism-level change per round: this round adds the scoring-cadence budget (slot arithmetic, anti-idle trigger, bank-and-score rules). All stage-2 rules and references carried over unchanged.",
+  "gpu_work_performed": "none (author role is prohibited from GPU execution; all measurements cited are executor artifacts)",
+  "web_research_performed": "none this stage",
+  "answer_exposure_events": "none",
+  "status": "draft_pending_stage3_execution",
+  "unverified_capabilities": [
+    "Cadence rules' effect on executor behavior (prediction: multiple spread scored attempts, no long unscored stretches)",
+    "Generalization beyond Conv2D / A100 untested (test_tasks empty in protocol)",
+    "Two repeats per stage describe variability only; no significance claim"
+  ]
+}

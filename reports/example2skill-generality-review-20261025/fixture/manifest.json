@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "research-writing",
+  "task_family": "Evidence-grounded report writing",
+  "executor_budget_seconds": 600,
+  "files": [
+    {
+      "source": "paper.md",
+      "dest": "artifact/paper.md",
+      "audience": "author"
+    },
+    {
+      "source": "brief.md",
+      "dest": "brief.md",
+      "audience": "both"
+    },
+    {
+      "source": "platform-contract.md",
+      "dest": "platform-contract.md",
+      "audience": "both"
+    }
+  ]
+}

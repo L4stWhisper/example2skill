@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "experiment": "cumulative-no-example-v1-20261021",
+  "arm": "no_example",
+  "stage": 1,
+  "stages_total": 5,
+  "generated_at_utc": "2026-10-21T00:00:00Z",
+  "author_model": "glm-5.3 (example2skill-author/glm-5.3)",
+  "meta_skill": {
+    "path": "meta-skill/SKILL.md",
+    "sha256": "e55d601370c0db237b1c426fff7240a9b39ed826dd3620b9b3e1f14cb347650eb",
+    "visible": true,
+    "mode": "task-skill (M fixed, S evolves)"
+  },
+  "artifact_visible": false,
+  "training_history_used": "none available (round-00, stage 1/5, no history/ directory)",
+  "allowed_information_used": [
+    "TASK.md", "platform-contract.md", "protocol.json", "episode.json",
+    "ref/ (task.py, task.yml, reference.py, submission.py, eval.py, utils.py)",
+    "scorer/gpumode_scorer/", "tools/bench.py",
+    "meta-skill/ (SKILL.md and references)",
+    "general GPU optimization domain knowledge (labeled external_prior in evidence.json EV-09)"
+  ],
+  "outputs": {
+    "task_skill": "generated/gpu-kernel-opt/SKILL.md",
+    "task_skill_references": ["generated/gpu-kernel-opt/references/candidate-playbook.md"],
+    "author_records": ["inferred-task.md", "executor-task.md", "evidence.json", "changes.json", "generation.json"]
+  },
+  "network_research": "none performed; no URLs queried; no task-answer exposure occurred",
+  "human_intervention": "none",
+  "gpu_work_performed_by_author": false,
+  "execution_status": "draft_unverified",
+  "unverified_capabilities": [
+    "Whether the candidate ladder ordering matches real conv2d_v2 bottlenecks on the target GPUs",
+    "Whether the continuous-search instruction is followed for the full 3600 s by the executor model",
+    "No executor run has yet tested this Skill; first feedback arrives after stage-1 executors run"
+  ],
+  "next_stage_plan": "Revise S from stage-1 executor traces (both repeats): diagnose decision gaps (late first improvement, stall periods, failed candidate families, precheck losses) and make one mechanism-level change per stage."
+}

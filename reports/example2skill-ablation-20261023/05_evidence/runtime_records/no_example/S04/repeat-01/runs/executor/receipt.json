@@ -1,0 +1,20 @@
+{
+  "role": "executor",
+  "status": "budget_exhausted",
+  "user": "e2s_6ff733fb3cad48f4",
+  "uid": 27001,
+  "seconds_limit": 3600,
+  "started_at": 1792579961.178786,
+  "isolation": "fresh_unprivileged_uid_private_directories",
+  "gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+  "answer_isolation": {
+    "/data/sunjh/example2skill/cumulative-no-example-v1-20261021/private/models.env": true,
+    "/data/sunjh/example2skill/cumulative-no-example-v1-20261021/training/round-03/executions/repeat-00/executor/TASK.md": true
+  },
+  "active_budget_started_at": 1792579963.0580373,
+  "session_id": "session-1601ae3e-ba47-451c-bb03-6dd41fef839b",
+  "continuation_count": 1,
+  "active_wall_seconds": 3600.0191439799964,
+  "cleanup_rc": 0,
+  "wall_seconds": 3601.8971772408113
+}

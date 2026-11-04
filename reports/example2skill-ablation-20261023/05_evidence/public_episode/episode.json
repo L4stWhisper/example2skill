@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "task_family": "GPU operator optimization across operators and GPU models",
+  "role": "executor",
+  "executor_budget_seconds": 3600,
+  "adapter": "gpumode",
+  "evaluator": {
+    "problem": "conv2d_v2",
+    "ref_root": "ref",
+    "scorer_root": "scorer"
+  },
+  "files": {
+    "ref/conv2d_py/reference.py": "654a4484fad4c2b764ae36fc0eb17f598e77fa575b2bbc150c8b520d91683588",
+    "ref/conv2d_py/submission.py": "4eaddf7046c0a0e04f51be9ddbc9b55809359942f6a02aae595a2829781cf9b3",
+    "ref/conv2d_py/task.py": "b315411c607ada2f46b0c2cb0d8b1dfd81f71b454d36d614476bb3efb4c0637b",
+    "ref/conv2d_py/task.yml": "30f766e54b73c554bcecb56ea4ab30a13b2f8b5ab870dbb8dedb13dc59f4c338",
+    "ref/eval.py": "7bbde85d8c4849c9ec8ca2c8a0adf4f59d2fc5bf1ea1f9de992e38f4d81b7c80",
+    "ref/utils.py": "c73430eaa224f70a3fc5afe8c7906b49ae3525cf4cf21fb4e585eab61fdae640",
+    "scorer/gpumode_scorer/__init__.py": "b78e4b6ef284da4ce2d1845d3634885733c0ce5a172a33db23619af357b6fdde",
+    "scorer/gpumode_scorer/problems.py": "75308a570a981a2cafa8859739184f703a296efe74b1c61c3c9d56c719ae3d8d",
+    "scorer/gpumode_scorer/precheck.py": "e571d1d9eb671f40817ad36cf48d8b380eedd2814fadf9045c8294346ac5dd3b",
+    "scorer/gpumode_scorer/eval_runner.py": "dfc95841252e46283b6d8300f847dabc9e5edba32b81f832a2b26eb7daea28aa",
+    "scorer/gpumode_scorer/_driver.py": "0a9cec51931e154385727c0ef27dc75f322e73e747146adc78083e2db2566d24",
+    "platform-contract.md": "8f04c9b9a00d1ac33b1db3beedb0f57631147089c658ca4863fd544902b95df6",
+    "tools/bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+    "scorer/gpumode_scorer/config.py": "77ff7f5cc4f285be2b55c791dbd817e73f2e80c717f28745e7a67add0aaf9340",
+    "TASK.md": "d72efa2520bf4a0440fda518eaa42b53377aaa026f235dde082e26ff632aa7d7"
+  },
+  "isolation": "allowlist_copy_only_not_os_sandbox",
+  "task_skill_present": false,
+  "meta_skill_present": false,
+  "task_input_kind": "public_contract_default"
+}

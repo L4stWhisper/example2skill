@@ -1,0 +1,4 @@
+interface:
+  display_name: "Example2Skill"
+  short_description: "Infer reusable skills from one artifact and verify replay"
+  default_prompt: "Use $example2skill to infer the task input and generate a transferable task skill from this artifact, then verify it by independent replay."

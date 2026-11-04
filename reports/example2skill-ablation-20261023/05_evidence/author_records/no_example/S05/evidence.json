@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "stage": 5,
+  "evidence_cards": [
+    {
+      "id": "EV-01",
+      "source": "platform-contract.md (public snapshot)",
+      "type": "observed_in_contract",
+      "observation": "Pipeline order: all correctness tests, then ranked benchmark, then leaderboard timing; first failure stops. Only a complete passing pipeline yields a score. Submissions must be UTF-8 Python files under 1,000,000 bytes without the case-insensitive substring 'stream'.",
+      "transferable_decision": "Correctness-first hard rules and the pre-submission 'stream' grep in SKILL.md.",
+      "applicability": "All executions, all rounds.",
+      "counterexample_exit": "None observed; no execution ever violated legality."
+    },
+    {
+      "id": "EV-02",
+      "source": "protocol.json + TASK.md (public)",
+      "type": "observed_in_contract",
+      "observation": "Single continuous 3600 s executor budget; early handoff continues in the same session; no coordinator per-command caps (executor_command_policy=budget_only); reference precomputed outside budget and handed over; two fresh executors run concurrently on separate GPUs with their own same-card baselines.",
+      "transferable_decision": "SKILL.md hard rule 5 and 'don't re-profile the reference'. Explicitly do NOT encode the removed 120s/300s/30s caps.",
+      "applicability": "All executions.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-03",
+      "source": "protocol.json",
+      "type": "observed_in_contract",
+      "observation": "Objective = log-latency-endpoint, endpoint_weight 0.5, linear time weighting, over the 3600 s window; the candidate metric is defined by protocol, not by legacy AUC claims in old Skills.",
+      "transferable_decision": "Early scored improvements are worth more than equal late ones; motivates the 15-min first-keeper rule and cadence rules.",
+      "applicability": "All executions.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-04",
+      "source": "tools/bench.py usage (public contract)",
+      "type": "observed_in_contract",
+      "observation": "Official scoring command with --repeat 1, refuses overwriting output paths, only full pipelines score.",
+      "transferable_decision": "Fixed loop step 4 in SKILL.md; new output path per attempt.",
+      "applicability": "All executions.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-05",
+      "source": "round-00..03 repeat summaries (8 executions)",
+      "type": "measured_now_by_harness",
+      "observation": "All 8 executions passed independent acceptance with no legality violations; every execution that scored a first keeper early and kept submitting finished far better on both AUC and endpoint.",
+      "transferable_decision": "Keep the legality core and 15-minute rule unchanged (EV-04/EV-05 stage-4 card set carried forward).",
+      "applicability": "All rounds.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-08",
+      "type": "measured_in_history",
+      "source": "round-00/01/02 attempt timelines",
+      "observation": "First scored keeper time strongly predicts normalized AUC: ~12 min → 0.18–0.21; ~19.5 min → 0.37; ~28 min → 0.51 despite a faster final kernel.",
+      "transferable_decision": "15-minute first-keeper rule; timebox reading to 8 minutes.",
+      "applicability": "Task family on this harness.",
+      "counterexample_exit": "None observed; effect replicated across 3 rounds."
+    },
+    {
+      "id": "EV-10",
+      "type": "measured_in_history",
+      "source": "round-00/01/02 attempt timelines",
+      "observation": "Multi-thousand-second gaps with zero official submissions (round-02: 736→2733 s dev gap in one repeat; 1649 s→deadline dead tail in the other, 2 attempts all hour, endpoint 0.205 s vs 0.0057 s for the cadence-keeping repeat).",
+      "transferable_decision": "'Dead air is a bug' + checkpoint-submission rule (added stage 4; worked in round 3).",
+      "applicability": "Task family.",
+      "counterexample_exit": "None; stage-4 fix verified by round-3 behavior."
+    },
+    {
+      "id": "EV-30",
+      "type": "measured_in_history",
+      "source": "round-02 repeat-00 timeline",
+      "observation": "First attempt at 1169 s, then zero attempts from 1649 s to the 3600 s deadline; ended 0.205 s.",
+      "transferable_decision": "Stage-4 cadence wording (kept).",
+      "applicability": "Task family.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-31",
+      "type": "measured_in_history",
+      "source": "round-02 repeat-01 report + timeline",
+      "observation": "Keeper at 736 s, then ~2000 s development gap, 3 record attempts in last 15 min reaching 0.0057 s; blocked fp32 FFT error/tolerance 0.68 with 0 violations while float64 was 1.4–1.7x slower; contaminated official score 20 ms vs 8.95 ms isolated.",
+      "transferable_decision": "Probe-first precision, isolation rule (kept from stage 4).",
+      "applicability": "Long-reduction conv-class specs.",
+      "counterexample_exit": "fp32 probe can fail on other shapes/paths — hence probe, not default."
+    },
+    {
+      "id": "EV-32",
+      "type": "measured_in_history",
+      "source": "round-02 repeat-00 submission docstring",
+      "observation": "That session chose float64 FFT by default and stalled at 0.205 s — 36x worse endpoint than the probe-first session on the same task/GPU class/Skill.",
+      "transferable_decision": "No dtype defaults; probe procedure only (kept).",
+      "applicability": "Long-reduction specs.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-33",
+      "type": "measured_in_history",
+      "source": "round-01 reports",
+      "observation": "fp32 im2col+GEMM marginal at long reduction; bf16/fp16 paths far outside 1e-3; reference runs deterministic fp32 with TF32 off.",
+      "transferable_decision": "Precision-probe bullet in SKILL.md (kept).",
+      "applicability": "This scorer family.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-34",
+      "type": "measured_in_history",
+      "source": "round-02 repeat-01 report",
+      "observation": "Last 1.56x of the 5.73 ms kernel came from layout micro-optimizations (permuted view instead of spectrum copy, saving 2.8 ms of 5.7 ms in an earlier variant's accounting).",
+      "transferable_decision": "Ladder rung 5 layout guidance (kept).",
+      "applicability": "Mature spectral/GEMM candidates.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-35",
+      "type": "measured_in_history",
+      "source": "round-03 both final reports",
+      "observation": "Both repeats converged independently on blocked overlap-save fp32 FFT convolution, first keepers at ~9 min (cuDNN plan search + channels_last, 127x) and ~9.4 min (one-shot FFT, 68 ms); precision decided by measured probe (fp32 at 0.63–0.68 of tolerance, zero violations; TF32/bf16 rejected at ratios 339–4238). Endpoints 5.33/5.62 ms vs 2.96 s baseline. The stage-3→4 changes worked as intended.",
+      "transferable_decision": "Keep the stage-4 Skill core unchanged.",
+      "applicability": "This task family.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-40",
+      "type": "measured_in_history",
+      "source": "round-03 repeat-01 final report, 'Final-round experiment' section",
+      "observation": "A shape-keyed reusable scratch-buffer variant measured 5.362 ms vs delivered 5.574 ms locally (9-run medians, L2 cleared; bit-identical output) but was NOT officially submitted: 'the one-hour window expired before a full passing pipeline run (~40 s of official wall time) could complete, and an unscored overwrite of the passing file was not an acceptable trade.' A verified ~3.8% endpoint improvement was lost to scheduling by a margin of tens of seconds.",
+      "hypothesis_mechanism": "The stage-4 Skill's endgame guidance ('last ~5 min: final confirmation run and cleanup') did not tell the executor WHEN improvements must be sent for official scoring, nor that an official run is cheap enough (~40–60 s) to risk late in the window. The executor defaulted to not risking the passing file, which is correct for unverified overwrites but wrong for verified-safe improvements.",
+      "transferable_decision": "Endgame protocol: officially score locally-verified improvements by T−300 s, newest-first; keep final ~60 s run-free; final submission.py must equal the best officially passing candidate.",
+      "applicability": "Any fixed-window search scored by an official pipeline.",
+      "counterexample_exit": "If an official run itself takes many minutes (not the case here — sub-minute), the T−300 s trigger must move earlier accordingly.",
+      "verifiable_prediction": "Stage-5 executors with a locally-verified late improvement will submit it officially rather than leaving it unscored."
+    },
+    {
+      "id": "EV-41",
+      "type": "measured_in_history",
+      "source": "round-03 repeat-01 attempt timeline + report",
+      "observation": "Final official attempt started at 3579 s (T−21 s) failed: 'RuntimeError: evaluator did not finish'. Also: candidate 4 ('sub_rect.py') measured 5.40 ms locally but 6.73 ms officially and was correctly rejected/restored; the session explicitly did 'not re-litigate the local number'.",
+      "hypothesis_mechanism": "Official evaluations take tens of seconds; an attempt started inside that tail cannot complete and records as a failure. Local A/B and official scorer environments (L2 clear + seeded regeneration + scorer warm-up) can rank candidates differently.",
+      "transferable_decision": "Never start an official run you cannot finish (final ~60 s run-free); local wins are provisional — promotion only via official passing runs; on official regression, restore the previous best.",
+      "applicability": "This scorer family and any fixed-window search.",
+      "counterexample_exit": "None — the executor's correct handling confirms the rule is applicable, not counterproductive."
+    },
+    {
+      "id": "EV-42",
+      "type": "measured_in_history",
+      "source": "round-03 repeat-01 attempt timeline",
+      "observation": "Official attempt starts at 561, 1581, 2645, 3352 s — inter-keeper gaps of 936 s and 945 s, i.e. rule-compliant under the stage-4 '>15 minutes' threshold, yet each gap held the then-best latency (68 ms, then 6.5 ms) against a 2.95 s baseline for ~15 minutes of linear-weighted time. Session ended at normalized AUC 0.175 despite final endpoint 5.62 ms (525x).",
+      "hypothesis_mechanism": "Once the endpoint is mature, the binding objective term is time-weighted AUC; 15-minute gaps are the largest remaining term. The 15-minute threshold was calibrated on round-2's multi-thousand-second gaps and is too loose for the round-3 performance regime.",
+      "transferable_decision": "Tighten the no-submission gap threshold from >15 min to >10 min; keep the checkpoint-submission mechanism.",
+      "applicability": "Fixed-window, time-weighted objectives once early-keeper behavior is established.",
+      "counterexample_exit": "If checkpoint submissions of half-built candidates start failing precheck/correctness and burning attempts faster than ~20–60 s each, the threshold should relax; failed attempts remain cheap per EV (stage-4 card), so this is unlikely."
+    },
+    {
+      "id": "EV-43",
+      "type": "measured_in_history",
+      "source": "round-03 repeat-00 report",
+      "observation": "Repeat-00 maintained excellent cadence (8 scored attempts, records at 707/1457/2192/2646/2934/3221/3462 s) reaching 5.33 ms — the stage-4 cadence rule's success case. Its report lists a DFT-identity optimization (~0.4 ms est.) as 'not implemented in the remaining budget' — the same endgame-compression loss as EV-40, from the planning side.",
+      "transferable_decision": "Cadence rule kept (mechanism proven); endgame protocol addresses the compression loss.",
+      "applicability": "Task family.",
+      "counterexample_exit": "None."
+    },
+    {
+      "id": "EV-44",
+      "type": "measured_in_history",
+      "source": "round-03 repeat-01 report, candidate 4",
+      "observation": "Rectangular-block variant: 5.40 ms local, 6.73 ms official — a rank inversion between the executor's own timing and the official scorer for the same file.",
+      "hypothesis_mechanism": "Scorer clears L2 before each measurement and regenerates seeded inputs; local A/B conditions are not equivalent even when the executor also clears L2.",
+      "transferable_decision": "'Local wins are provisional' bullet + failure-table row; promotion only through official runs.",
+      "applicability": "This scorer family.",
+      "counterexample_exit": "Local measurements remain valid for pruning (the report's own probes correctly rejected TF32/bf16 etc.); only promotion decisions require official runs."
+    }
+  ],
+  "verification_status": "reconstruction_verified (stages 1–4, 8 independent executions, all accepted); stage-5 changes are draft_unverified — no executor has run with the endgame protocol or 10-minute threshold yet.",
+  "no_gpu_work_executed_by_author": true
+}

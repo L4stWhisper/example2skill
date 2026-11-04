@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Example2Skill 实验审阅包</title><style>body{font-family:"Microsoft YaHei",system-ui,sans-serif;color:#243246;background:#f4f6fa;margin:0;line-height:1.8}main{max-width:1120px;margin:24px auto;padding:40px 48px;background:white;border-radius:12px}h1,h2,h3{line-height:1.4;color:#142b49}h2{margin-top:42px;border-top:1px solid #dce3ed;padding-top:22px}a{color:#145ca4}table{border-collapse:collapse;width:100%;font-size:.92rem;display:block;overflow:auto}td,th{border:1px solid #d9e0e9;padding:9px 12px;vertical-align:top}th{background:#edf3fa}img{max-width:100%;height:auto;border:1px solid #e2e8f0}pre{background:#edf2f7;padding:18px;overflow:auto;line-height:1.5}code{font-family:Consolas,monospace}blockquote{border-left:4px solid #337ca7;background:#f4f8fb;padding:8px 20px;margin-left:0}nav{background:#142b49;padding:14px 24px;color:white;position:sticky;top:0;z-index:2}nav a{color:white;margin-right:24px}li{margin:8px 0}@media(max-width:800px){main{padding:22px;margin:0}table{font-size:.82rem}}</style></head><body><nav><a href="REPORT.html">实验报告</a><a href="SKILL_INDEX.html">十个 Skill 索引</a><a href="README.html">目录说明</a></nav><main><h1 id="example2skill">Example2Skill：有/无初始示例的五阶段对照审阅包</h1>
+<p>整理日期：2026-10-23。解压后请先打开 <strong>REPORT.html</strong>，也可直接阅读 <a href="REPORT.md">REPORT.md</a>。</p>
+<p>本包包含一个元 Skill、两组各五个阶段共十个任务 Skill、二十次有效一小时搜索的结果与最终解、候选评分、上下文/硬件证据及比较图。</p>
+<p>主要结果：S5 最终端点基本相当；有示例组在本次观测中的发现时间和预注册复合指标更好。不能据此宣称整体方法无效或证明稳定因果优势。报告详细区分事实、解释与待验证假设。</p>
+<table>
+<thead>
+<tr>
+<th>目录/文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REPORT.html / REPORT.md</td>
+<td>完整实验报告与轨迹分析</td>
+</tr>
+<tr>
+<td>SKILL_INDEX.md</td>
+<td>十个 Skill 的逐阶段入口</td>
+</tr>
+<tr>
+<td>SKILLS_FULL_TEXT.md</td>
+<td>元 Skill 和十个任务 Skill 的全部 Markdown 原文</td>
+</tr>
+<tr>
+<td>00_meta_skill/</td>
+<td>两组完全相同的冻结元 Skill，含原 supporting resources</td>
+</tr>
+<tr>
+<td>01_with_example/S01–S05/</td>
+<td>有示例五个 Skill、references、修改记录、diff、冻结哈希和阶段汇总</td>
+</tr>
+<tr>
+<td>02_no_example/S01–S05/</td>
+<td>无示例五个 Skill，同上</td>
+</tr>
+<tr>
+<td>03_metrics/</td>
+<td>二十次执行、十阶段汇总、候选尝试、上下文和原始结果 JSON</td>
+</tr>
+<tr>
+<td>04_figures/</td>
+<td>对比、原始双组、完整因果曲线与明确标注的回填展示图；PNG 与 SVG</td>
+</tr>
+<tr>
+<td>05_evidence/</td>
+<td>作者证据、实际协议、逐候选代码/评分、硬件/上下文摘要、恢复记录与公共任务</td>
+</tr>
+<tr>
+<td>06_solutions/</td>
+<td>二十份选定最终代码、原始结果及存在时的执行报告</td>
+</tr>
+<tr>
+<td>07_reproduce/</td>
+<td>仅需 Python 标准库的完整性与 J 复算脚本</td>
+</tr>
+<tr>
+<td>MANIFEST.json</td>
+<td>包内文件 SHA-256，manifest 自身不递归纳入</td>
+</tr>
+</tbody>
+</table>
+<p>复核命令：<code>python 07_reproduce/verify_and_recompute.py</code>。</p>
+<p>“有/无示例”指是否提供原始次优解，<strong>两组都有元 Skill，且都有累计反馈和 Skill 进化</strong>。无示例组的两次额外断流中断另行记录，不冒充有效完整一小时。目标锁频相同不代表负载时钟始终相同，热降频和独立复测差异请看报告第7节。</p>
+<p>本包为实验完成后的人工审阅材料，包含双方答案与初始示例。后续执行 Agent 只能接收指定冻结 Skill 与公共任务，不能将整个包作为上下文。原始 Agent 报告可能描述最后工作副本，未必对应选定最佳代码；以 result.json 的哈希与正式评分为准。报告材料没有 API key、私钥、.env 或原始模型认证头。</p></main></body></html>

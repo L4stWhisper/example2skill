@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "stage": 2,
+  "changes": [
+    {
+      "change": "SKILL.md: added a mandatory 'Time-budgeted session plan' section — elapsed-time milestone table (0-10 min read contract & cost model; first library-level candidate scored by 20 min; scored improvement over baseline by ~45 min checkpoint; continuous scored candidates until deadline; final confirmation in the last ~5 min), plus operating rules: timebox reading/planning to minutes, score one candidate at a time with no idle gaps, treat >15 min without an official submission as a bug, and never stop while time remains.",
+      "evidence": ["EV-11", "EV-12", "EV-13", "EV-14", "EV-15"],
+      "rationale": "The single mechanism-level gap visible in BOTH round-00 repeats was wall-clock misallocation, not wrong candidates: repeat-00 made its first scored attempt at 1738 s (with a failed attempt at 1308 s and ~1300 s of unaccounted pre-work), and repeat-01 first scored at 1626 s and then made ZERO attempts from 1957 s to the 3600 s deadline (~1650 s idle, ~27 min of dead air at the end). Both repeats independently converged on correct FFT-based candidates and large speedups, so candidate selection was not the binding constraint. The objective weights log-latency linearly in time with endpoint weight 0.5, so late start and late idle directly destroy objective value.",
+      "expected_behavior": "In round-01 executions, the first passed official attempt should complete well before ~1200 s (target <20 min), there should be scored attempts distributed continuously across the window (no multi-hundred-second idle gap, especially not at the end), and the final attempt should land near the deadline instead of the best-early-then-idle pattern."
+    },
+    {
+      "change": "SKILL.md (search strategy) and references/candidate-playbook.md (ladder): promoted algorithmic reformulation with a complexity break — FFT/frequency-domain convolution for large-K conv — from a late speculative rung to the early candidate tier right after the library route, with concrete implementation cautions (flip the kernel for convolution-vs-correlation, cuFFT-friendly transform sizes, batch the per-frequency channel contraction as one GEMM rather than a Python loop, fp32 error typically inside 1e-3 tolerance, re-verify per shape).",
+      "evidence": ["EV-12", "EV-13", "EV-16"],
+      "rationale": "Both independent round-00 executors independently converged to FFT-based conv (repeat-00 final: tiled overlap-save FFT, 0.0204 s; repeat-01 final: full-image rfft2 FFT, 0.0685 s), each a >40x improvement over the ~2.95 s reference baseline. The ladder previously ordered Triton before algorithmic reformulation; the observed winning family for compute-heavy large-K specs was the reformulation. One repeat also carried a Python loop over tiles inside the measured call (repeat-00 final iterates T tiles in Python), suggesting the vectorize-the-loop rule is worth stating explicitly.",
+      "expected_behavior": "Round-01 executors try a frequency-domain or equivalent complexity-reducing reformulation earlier (within the first 2-3 candidates) for compute-heavy specs, and avoid Python-level loops over tiles/channels inside custom_kernel."
+    },
+    {
+      "change": "references/candidate-playbook.md: added 'A failed official attempt costs only ~20-60 s; budget for several failures' and strengthened the idle-time rule ('Idle time scores zero') in section 3.",
+      "evidence": ["EV-14", "EV-17"],
+      "rationale": "Official attempt wall times measured in round-00 were 17-53 s (one outlier 158 s in repeat-01), and one early failed attempt (repeat-00 seq 0, 21.6 s, 'One complete passing evaluation required') did not prevent that executor from reaching the best overall result. Failure is cheap; the previous wording risked over-avoiding attempts.",
+      "expected_behavior": "Executors submit more, smaller attempts rather than long internal deliberation between few submissions."
+    },
+    {
+      "change": "Deliberately NOT changed: hard legality rules (correctness, no timing evasion, static precheck incl. the 'stream' substring check, evaluator untouchable, single 3600 s deadline with no per-command caps), the official bench command with --repeat 1, and the deliverable contract. No task-specific answer tables, no training-shape-tuned constants, no encoded 120s/300s/30s caps, no example code from round-00 submissions.",
+      "evidence": ["EV-01", "EV-02", "EV-03", "EV-04", "EV-05", "EV-08", "EV-10"],
+      "rationale": "These rules were followed by both round-00 repeats (both passed acceptance, both agent reports described the selected code) and TASK.md/protocol.json forbid encoding removed caps or task-specific answers.",
+      "expected_behavior": "Unchanged compliance behavior; executors still never modify the evaluator, always pass the full pipeline, and never stop early for non-deadline reasons."
+    }
+  ],
+  "history_used": "history/round-00 (stage 1): both repeat executions' attempt timelines, event/response records, final submissions, repeat-summary.json objective metrics, and the stage-1 skill diff. No test-set feedback available (test_feedback_included=false).",
+  "single_mechanism_change": "Primary targeted change: wall-clock budgeting discipline (milestone schedule + no-idle rules) aimed at the dominant observed gap — late first scored attempt and long idle tail. Secondary: reordering the candidate ladder toward early algorithmic reformulation (FFT-class), justified by both repeats' convergence on that family. No GPU work was executed by the author."
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "stage": 3,
+  "date": "2026-10-21",
+  "arm": "no_example",
+  "mode": "task-skill",
+  "evolved_object": "generated/gpu-kernel-opt/SKILL.md (+ references/candidate-playbook.md)",
+  "meta_skill": "unchanged (meta-skill/SKILL.md, hash per protocol files map)",
+  "base_skill": "history/round-01/skill/SKILL.md (sha256 0bbe151e...), references/candidate-playbook.md (c6bc2ab0...)",
+  "inputs_used": [
+    "public task contract (ref/, scorer/, tools/bench.py, platform-contract.md)",
+    "protocol.json (objective, budgets, command policy)",
+    "same-arm training history: history/round-00 and history/round-01 (both repeats each), including attempt timelines, final submissions and repeat summaries",
+    "this round's TASK.md"
+  ],
+  "inputs_excluded": [
+    "example artifact (none exists in this arm)",
+    "test-set feedback (test_feedback_included=false)",
+    "earlier experimental Skills or solutions outside this arm/chain"
+  ],
+  "revision_summary": "Two mechanism-level changes on top of the stage-2 Skill: (1) imperative early-first-keeper rule (15-minute rule with a concrete trivial-candidate fallback at 12 min), targeting repeat-01's 1100 s opening with zero scored attempts that cost ~0.32 normalized AUC despite that session producing the best final kernel; (2) reduction-length precision rule replacing the wrong 'fp32 FFT typically inside 1e-3' prior, targeting the precision-failure mechanism both round-01 executors had to discover experimentally on the ranked shape. Legality, bench protocol, keep-going discipline and deliverables unchanged. No GPU work executed by the author.",
+  "deliverables": [
+    "generated/gpu-kernel-opt/SKILL.md",
+    "generated/gpu-kernel-opt/references/candidate-playbook.md",
+    "changes.json",
+    "inferred-task.md",
+    "evidence.json",
+    "generation.json",
+    "executor-task.md"
+  ],
+  "status": "draft_unverified for stage-3 (verification happens via the two fresh independent executor runs this stage; no test-set feedback available)",
+  "unverified_capabilities": [
+    "whether the 15-minute rule changes executor opening behavior (only the two round-02 executions can show this)",
+    "whether the reduction-length rule generalizes beyond conv2d_v2 to other operators/GPUs (no test tasks in this protocol run)"
+  ]
+}

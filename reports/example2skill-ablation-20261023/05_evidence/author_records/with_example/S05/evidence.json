@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 5,
+  "evidence_cards": [
+    {
+      "id": "E1-mid-window-plateau",
+      "source": "history/round-03/executions/repeat-00/auc/events.json, repeat-01/auc/events.json",
+      "evidence_type": "observed_in_artifact",
+      "observation": "Stage-4 repeats had good openings (first improvements completed t=919.5 s / t=936.8 s) but second scored attempts only started at t=3150.3 s / t=2641.0 s — unscored gaps of ~37 and ~28 minutes after the first success. Both finished with objectives -5.54 / -5.49, behind the round-02 five-attempt exemplar pace despite comparable final latencies (5.108 / 5.219 ms).",
+      "hypothesis_mechanism": "The stage-4 Skill's cadence trigger fired on 'time since last scoring pass' but was embedded in Phase-2 prose; after landing the first improvement executors entered a local-tuning loop and never re-checked the trigger. Linear time weighting makes the middle of the window worth as much per minute as the start.",
+      "transferable_decision": "Make the plateau a named failure mode with its own section: after every completed scoring pass, pick the next scored candidate before extended local work; parameter sweeps of the current winner are always-available changed/scoreable filler; local A/B deltas under ~10% are noise-dominated (shared-card variance ±15–30%), so score instead of polishing.",
+      "applicability": "Any timed-search task where the objective integrates the scored curve over the window.",
+      "exit_condition": "If a future executor maintains ≥1 scored pass per ~15 min throughout with no rule-following cost (e.g. no rise in duplicate/failed submissions), the rule has done its job and can be shortened."
+    },
+    {
+      "id": "E2-late-pass-cutoff",
+      "source": "history/round-03/executions/repeat-00/attempts/22d33496da444f789f1f4c2802158b7b/event.json",
+      "evidence_type": "observed_in_artifact",
+      "observation": "A scoring pass started at t=3501.0 s was still running at t=3600.1 s; recorded status 'failed', error 'RuntimeError: evaluator did not finish', within_budget false. The same run's second attempt (t=3150 s) regressed to 262 ms with too little window left to recover.",
+      "hypothesis_mechanism": "The scorer's full pipeline (tests → benchmark → leaderboard) has a wall cost of 40–90 s for fast candidates and up to ~2.5–3 min for slow ones; starting one without enough remaining budget wastes both the attempt and the wall clock, and a late regression cannot be answered.",
+      "transferable_decision": "Endgame rules: last safe scorer start ≈ t=3400 s on this family; check the clock immediately before each scorer invocation; late attempts must be safe variants near the measured optimum; keep the root submission.py at the current best at all times.",
+      "applicability": "Any deadline-enforced window with a multi-stage evaluation pipeline.",
+      "exit_condition": "If measured pass costs on a future task differ greatly, the ~3400 s figure must be re-derived from that task's own first validation pass, not copied."
+    },
+    {
+      "id": "E3-no-free-flag-win",
+      "source": "history/round-03/executions/repeat-01/final/report.md ('TF32 off, outside deterministic context: still ~2.95 s')",
+      "evidence_type": "reported_by_author_executor",
+      "observation": "On the A100 stage-4 card, leaving the deterministic/TF32-off context did not speed up the reference's conv path at the ranked shape, unlike earlier-round expectations encoded in the stage-4 Skill wording.",
+      "hypothesis_mechanism": "Whether the deterministic context is the bottleneck is cuDNN-kernel-selection dependent (card and shape specific).",
+      "transferable_decision": "Keep the flag-change route as the first cheap hypothesis but label it 'test, not promise' and time-box it.",
+      "applicability": "All cuDNN-backed operators.",
+      "exit_condition": "None; it is already phrased conditionally."
+    },
+    {
+      "id": "E4-confirmed-carried-rules",
+      "source": "history/round-03 (both repeats' score.json, final submissions, report.md) and history/round-01..02",
+      "evidence_type": "measured_now_by_executor",
+      "observation": "Rules carried from earlier stages were re-confirmed in stage 4: zero duplicate submission shas; no starter submission; TF32 numerics-headroom ratio 432 measured and rejected by the executor (rule worked a second time); both finals rebuild weight spectra inside the measured call with shape-keyed scratch only; parameter sweep moved latency 5.2–8.6 ms (T=56..96).",
+      "hypothesis_mechanism": "These rules encode mechanism-level constraints of the scorer and numerics, not round-specific noise.",
+      "transferable_decision": "Carry them forward unchanged in stage 5.",
+      "applicability": "This snapshot family; TF32 numbers are card/shape specific but the *rule* (measure error ratio before precision-reducing ideas) is general.",
+      "exit_condition": "None observed."
+    },
+    {
+      "id": "E5-reporting-failure-persists",
+      "source": "history/round-03/executions/*/result.json: agent_report_describes_selected_code=false for both repeats",
+      "evidence_type": "observed_in_artifact",
+      "observation": "Both stage-4 executors produced final reports whose described selected code did not match the delivered snapshot's provenance flags (repeat-01's report is detailed and accurate but the acceptance harness still flagged the field false).",
+      "hypothesis_mechanism": "The report-vs-code provenance check is stricter than the executors' reporting habit; the Skill says little about the final report's required claims.",
+      "transferable_decision": "Deliberately NOT addressed in stage 5: one mechanism-level change per round is the pre-registered discipline; the plateau (E1) and endgame (E2) gaps dominated the objective. Noted as a candidate for any future round.",
+      "applicability": "Reporting/acceptance, not the scored objective itself.",
+      "exit_condition": "If a future protocol weights report accuracy, add a short 'final report must state which attempt sha and score the delivered file corresponds to' rule."
+    }
+  ],
+  "answer_exposure": {
+    "web_research_performed": false,
+    "example_answer_included_in_skill": false,
+    "task_specific_constants_in_skill": "None beyond already-public contract facts (ranked spec is in the public task.yml; pass-cost and pacing figures are described as family observations, not answers)",
+    "notes": "No external web sources were consulted in this stage-5 author round. Prior executor reports (round-03) recorded local PyTorch API inspection only."
+  }
+}

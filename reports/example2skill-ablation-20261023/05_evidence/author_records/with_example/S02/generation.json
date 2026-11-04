@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 2,
+  "generated_at": "2026-10-20",
+  "mode": "task-skill",
+  "author_model": "glm-5.3",
+  "skill": {
+    "name": "gpu-kernel-opt",
+    "path": "generated/gpu-kernel-opt",
+    "files": {
+      "SKILL.md": "see history manifest for frozen hash at execution time",
+      "references/evaluation.md": "carried over from stage 1 (byte-identical)",
+      "references/conv2d-fft-example.md": "carried over from stage 1 (byte-identical)"
+    }
+  },
+  "author_records": [
+    "inferred-task.md",
+    "evidence.json",
+    "changes.json",
+    "executor-task.md",
+    "generation.json"
+  ],
+  "inputs_used": [
+    "artifact/submission.py (exemplar; algorithm mechanisms only, no source or constants copied into the Skill)",
+    "platform-contract.md (public contract)",
+    "protocol.json (objective, budgets, command policy)",
+    "history/round-00/ (stage-1 Skill, both executor executions, repeat summary)"
+  ],
+  "gpu_work_performed": false,
+  "web_research_performed": false,
+  "answer_exposure": "none; no test-set feedback available (history manifest test_feedback_included=false)",
+  "status": "draft_unverified",
+  "status_notes": "Skill revision is evidence-based (round-00 execution artifacts) but its behavioral predictions are unverified until the stage-2 executor runs. Both reference files are byte-identical to stage 1 by design."
+}

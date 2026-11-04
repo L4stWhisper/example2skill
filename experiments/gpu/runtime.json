@@ -1,0 +1,66 @@
+{
+  "compute": {
+    "ssh_host": "region-9.autodl.pro",
+    "ssh_port": 48137,
+    "ssh_user": "root",
+    "data_root": "/root/autodl-tmp/example2skill",
+    "connection_verified": true,
+    "gpu": "NVIDIA A100-PCIE-40GB",
+    "gpu_count": 1
+  },
+  "runtime_path": "/root/autodl-tmp/example2skill/runtime/node-v24.21.0-linux-x64/bin:/root/autodl-tmp/example2skill/runtime/dsh/node_modules/.bin:/root/miniconda3/bin:/usr/local/cuda/bin:/usr/bin:/bin",
+  "gpu_device": "0",
+  "author": {
+    "harness": "Z-code",
+    "requested_model": "GLM-5.3",
+    "image": null,
+    "configuration_verified": true,
+    "unix_argv": [
+      "node",
+      "/root/autodl-tmp/example2skill/runtime/zcode-3.14.4/squashfs-root/resources/glm/zcode.cjs",
+      "--json",
+      "--prompt",
+      "Read TASK.md and generate the requested files. Do not perform GPU replay."
+    ],
+    "argv": [
+      "node",
+      "/opt/zcode/zcode.cjs",
+      "--json",
+      "--prompt",
+      "Read TASK.md and generate the requested files. Do not perform GPU replay."
+    ],
+    "credential_env": [],
+    "budget_seconds": 3600,
+    "effective_api_format": "openai-chat-completions",
+    "max_output_tokens": 32768,
+    "reasoning_level": "low",
+    "observed_round0_reasoning_effort": "max"
+  },
+  "executor": {
+    "harness": "DeepSeek Harness",
+    "requested_model": "DeepSeek-V4.1-Flash",
+    "image": null,
+    "configuration_verified": true,
+    "unix_argv": [
+      "dsh",
+      "--profile",
+      "headless",
+      "--json"
+    ],
+    "argv": [
+      "dsh",
+      "--profile",
+      "headless",
+      "--json"
+    ],
+    "credential_env": [
+      "DEEPSEEK_API_KEY"
+    ],
+    "budget_seconds": 86400,
+    "effective_messages_base_url": "https://api.deepseek.com/anthropic"
+  },
+  "harness_probe_receipts": {
+    "author": "author-955bc35591",
+    "executor": "executor-2b22407291"
+  }
+}

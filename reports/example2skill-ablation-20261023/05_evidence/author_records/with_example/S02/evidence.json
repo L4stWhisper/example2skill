@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "task_id": "conv2d_v2",
+  "stage": 2,
+  "mode": "task-skill",
+  "sources": [
+    "artifact/submission.py (exemplar, overlap-save FFT Conv2D with guarded fallback)",
+    "platform-contract.md (public snapshot contract)",
+    "ref/conv2d_py/{task.py,task.yml,reference.py}",
+    "protocol.json (objective log-latency-endpoint, 3600s window, budget_only, parallel isolated repeats)",
+    "history/round-00/ (stage-1 Skill + both executor executions: attempts, AUC curves, final reports)"
+  ],
+  "cards": [
+    {
+      "id": "E1",
+      "location": "artifact/submission.py structure; reference.py DeterministicContext",
+      "observation": "Reference runs F.conv2d under deterministic algorithms with TF32 off; exemplar wins via overlap-save FFT with guarded fallback to reference computation.",
+      "mechanism": "Deterministic fp32 path is slow on large-K shapes; FFT makes cost ~independent of K; guard keeps the whole declared input family correct.",
+      "transferable_decision": "Cost-model regime check (direct vs asymptotically better algorithm) + guard-and-fallback submission shape.",
+      "conditions": "Large K relative to S, moderate C, tolerance permitting transform error.",
+      "counterexample_exit": "Small K (<=4-8) or tight tolerance: cuDNN direct path usually wins.",
+      "verifiability": "Both round-00 executors independently converged on this and passed (repeat-00 report; repeat-01 report).",
+      "evidence_type": "observed_in_artifact + measured_in_round00_executions"
+    },
+    {
+      "id": "E2",
+      "location": "history/round-00/executions/repeat-01/attempts/51959b3dbb2340eaa808940f40a83f0a and 44e0c763cccb4d67b4ef20362d697474 (submission_sha256 4eaddf70... equals ref/conv2d_py/submission.py hash in protocol.json)",
+      "observation": "Repeat-01's first two scored attempts submitted the unchanged starter; both failed with 'One complete passing evaluation required' (~853-971 s into the window).",
+      "mechanism": "The starter leaves TF32 at its default, so its output mismatches the TF32-off deterministic oracle; submitting an unmodified starter is a wasted scoring slot.",
+      "transferable_decision": "Before the first scored run, verify the candidate locally against the reference oracle (DeterministicContext) on 2-3 declared shapes; pin TF32-off flags at import if relying on library paths; never submit the starter as a scored candidate.",
+      "conditions": "Any task whose reference enforces deterministic/TF32-off numerics.",
+      "counterexample_exit": "If the starter already passes locally, the check costs only seconds.",
+      "verifiability": "score.json/event.json for both attempts; repeat-01 final report 'starter ... fails: TF32 default true'.",
+      "evidence_type": "measured_now (round-00 execution artifacts)"
+    },
+    {
+      "id": "E3",
+      "location": "repeat-00 auc curve: first improvement t=1303 s (pass at 994 s); repeat-01: first pass t=1437 s, first improvement t=1715 s",
+      "observation": "Both executors spent the first 14-24 minutes before any passing candidate existed; objective is log-latency-endpoint with linear time weighting, so late first passes directly cost score.",
+      "mechanism": "Under endpoint-weighted log-latency objectives, an early correct ~100x candidate captures most of the achievable objective; polishing beyond it has diminishing returns.",
+      "transferable_decision": "Target a correct baseline-beating candidate by ~15 minutes; front-load reading/scoring infra validation, keep algorithm work small-slice.",
+      "conditions": "Anytime-style objective with early-improvement reward.",
+      "counterexample_exit": "If no correct improvement exists by mid-window, fall back to securing any fully passing snapshot first.",
+      "verifiability": "auc.json curves in both repeats; objective fields in repeat-summary.json.",
+      "evidence_type": "measured_now"
+    },
+    {
+      "id": "E4",
+      "location": "repeat-00 final report: 'Local repeated-event timing ... 3.33 ms when the weight spectrum is cached, and 5.4 ms when the weight changes every call (which is what the leaderboard does: seed += 13 per timing iteration)'",
+      "observation": "Leaderboard mode regenerates seeded inputs (including weights) every timing iteration, so weight-keyed spectrum/plan caches never hit during scoring.",
+      "mechanism": "Evaluator regenerates inputs per iteration by design (public contract); any cache keyed on input values is dead weight in the measured path.",
+      "transferable_decision": "Design the fast path to rebuild weight-derived transforms inside the measured call, cheaply; cache only shape-keyed scratch/plan state; budget optimization effort on the fresh-weights path, not the cached path.",
+      "conditions": "Any operator with precomputable input-derived transforms.",
+      "counterexample_exit": "Shape-keyed buffers remain valid and legal.",
+      "verifiability": "Public contract (regenerates seeded inputs); repeat-00 measured 5.4 vs 3.33 ms discrepancy.",
+      "evidence_type": "measured_now + public_contract"
+    },
+    {
+      "id": "E5",
+      "location": "repeat-01 attempts f449dcf9.../989ed9d2... (identical sha 636cd799...) and 96f2fc6d.../fbce2ccd... (identical sha 44593b76...): two pairs of duplicate submissions, each burning a ~40 s scored slot",
+      "observation": "Repeat-01 resubmitted identical code twice; one resubmission landed 26 s before the deadline, risking a failed final acceptance.",
+      "mechanism": "Duplicate submissions add scoring latency and deadline risk with zero information gain.",
+      "transferable_decision": "Score a candidate only when its code or parameters changed; when out of ideas, generate a *changed* candidate (parameter sweep, guard tightening) rather than resubmitting.",
+      "conditions": "Always.",
+      "counterexample_exit": "None.",
+      "verifiability": "repeat-01 auc.json attempt list (identical submission_sha256 pairs).",
+      "evidence_type": "measured_now"
+    },
+    {
+      "id": "E6",
+      "location": "repeat-01 final report: per-shape T-sweeps gave (K,C,S)->T { (8,64,128)->25, (16,64,128)->45, (16,128,256)->49, (32,128,256)->63 }; channels-last block layout cost ~2.4 ms extra transpose; NCHW-native layout won",
+      "observation": "Instance parameters (transform size) and memory layout moved latency by 10-45% and were found only by measured sweeps, not by reasoning.",
+      "mechanism": "FFT/GEMM library performance depends on transform size factorization and axis ordering in ways not predictable analytically.",
+      "transferable_decision": "Treat instance parameters and layouts as sweep targets once a correct fast path exists; keep tables shape-keyed with a safe heuristic default (next_fast(2K-1)).",
+      "conditions": "After a passing fast path exists and the parameter plausibly moves >=10%.",
+      "counterexample_exit": "Sweeping before correctness wastes the window.",
+      "verifiability": "repeat-01 search-history table (003->004->005: 14016->10590->9596 µs).",
+      "evidence_type": "measured_now"
+    },
+    {
+      "id": "E7",
+      "location": "repeat-01 report: TF32 single/split variants rejected at error/tolerance ratio 88-432; FFT path worst ratio 0.746 on ranked shape",
+      "observation": "Precision-cutting was the tempting big win (TF32 = 82000x on paper) but is correctness-fatal at tolerance 1e-3; FFT error fits with margin.",
+      "mechanism": "Tolerance 1e-3 with large accumulation depth (K=32, C=128) leaves ~1e-3 relative headroom; TF32 mantissa (10 bits) exceeds it even split into 3 terms.",
+      "transferable_decision": "Compute the tolerance headroom (worst error/(atol+rtol|ref|)) for any precision-reducing idea *before* implementing; prefer algorithms whose error is the same order as the oracle's own rounding.",
+      "conditions": "Tasks with numeric tolerances.",
+      "counterexample_exit": "Looser tolerances (e.g. 1e-2) may admit TF32/bf16 routes.",
+      "verifiability": "repeat-01 report correctness-evidence section.",
+      "evidence_type": "measured_now"
+    },
+    {
+      "id": "E8",
+      "location": "Both final reports: full-window search continued; repeat-01 found its best candidate (9596 -> final 8032 µs snapshot) at t=3594 s",
+      "observation": "The last hour-quarter still produced the winning improvement in repeat-01; neither executor stopped early.",
+      "mechanism": "Late-window parameter/layout tuning keeps paying when a fast path exists.",
+      "transferable_decision": "Reserve the final minutes for (a) one full verification of the chosen best snapshot, not new rewrites; (b) small changed candidates if time remains.",
+      "conditions": "Always.",
+      "counterexample_exit": "None.",
+      "verifiability": "auc.json curves; TASK.md require_full_window.",
+      "evidence_type": "measured_now"
+    }
+  ],
+  "external_research": [
+    "None performed in this stage; all evidence is local (exemplar, contract, protocol, round-00 history). No task-answer exposure."
+  ]
+}

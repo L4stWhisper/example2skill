@@ -1,0 +1,25 @@
+{
+  "status": "running_stage_1_author",
+  "arm": "example_only",
+  "artifact_visible_to_author": true,
+  "meta_skill_visible": false,
+  "stages": 8,
+  "executor_repeats_per_stage": 2,
+  "executor_seconds": 7200,
+  "author_seconds_limit": 3600,
+  "parallel_gpus": [
+    0,
+    1
+  ],
+  "sm_clock_mhz": 300,
+  "memory_application_clock_mhz": 1593,
+  "power_limit_w": 400,
+  "objective": "0.5 * mean_over_7200s(ln(best_latency/reference)) + 0.5 * ln(final_best_latency/reference)",
+  "fixed_reference_scope": "one frozen premeasured reference receipt per physical GPU, shared across stages",
+  "selected_task_skill": "stage_8",
+  "training_task": "conv2d_v2",
+  "test_tasks": [],
+  "author_model": "glm-5.3",
+  "executor_model": "deepseek-v4.1-flash-1017",
+  "internet_access": "allowed for general research; log sources; do not retrieve target solutions"
+}

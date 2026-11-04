@@ -1,0 +1,16 @@
+{
+  "running_code_matches_frozen_package": true,
+  "arm": "no_example",
+  "history_policy": "all_previous_same_chain_training_stages_and_both_executions",
+  "stages": 5,
+  "repeats": 2,
+  "artifact_present": false,
+  "stage_audits": [
+    {
+      "stage": 1,
+      "prompt_instructs_skill_revision_using_history": true,
+      "own_history_stages": 0
+    }
+  ]
+}
+

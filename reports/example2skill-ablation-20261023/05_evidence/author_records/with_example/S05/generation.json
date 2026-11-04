@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "stage": 5,
+  "task_id": "conv2d_v2",
+  "mode": "task-skill",
+  "base_skill": "history/round-03/skill (stage 4, SKILL.md sha256 6759b0718b543b052346d2247980e925e9295b0f429f32b0bc36b05d8ebebef4)",
+  "inputs_used": [
+    "artifact/submission.py (example A*, inspected, not copied into Skill)",
+    "meta-skill/SKILL.md (fixed M; task-skill mode)",
+    "platform-contract.md",
+    "protocol.json",
+    "history/round-00..round-03 (all prior same-chain stages, both repeats each: skills, changes, result.json, auc/events.json, attempts, final reports)"
+  ],
+  "changes_made": [
+    "New section: mid-window plateau (post-first-improvement idle gap, filler sweeps, noise-vs-10% local deltas)",
+    "New section: endgame deadline rules (last safe scorer start ~t=3400 s, pre-invocation clock check, safe late variants, root-file hygiene)",
+    "Phase-1 free-win bullet made conditional (flag-change win is card-dependent; observed absent in stage 4)",
+    "Wasted-time list extended with plateau and late-cutoff entries",
+    "references/ carried over byte-identical from stage 4"
+  ],
+  "not_done_and_why": [
+    "agent_report_describes_selected_code=false (both stage-4 repeats): deliberately deferred — one mechanism-level change per round (E5 in evidence.json); plateau and endgame dominated the objective gap.",
+    "No GPU execution in the author role (per TASK.md); all cited numbers are executor-produced artifacts."
+  ],
+  "objective_context": {
+    "stage4_combined_log_objective": [-5.542306919606386, -5.493686007588934],
+    "stage4_final_best_latency_s": [0.005108394702275594, 0.005219091672163743],
+    "selection_rule": "final_stage_5 per protocol.json; not test-set selected"
+  }
+}
