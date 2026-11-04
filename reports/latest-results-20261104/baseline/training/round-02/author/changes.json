@@ -1,0 +1,67 @@
+{
+  "stage": 3,
+  "stage_context": "Third stage of 8. history/round-00 and history/round-01 provide the stage-1 and stage-2 Skills plus four full same-arm executor repeats (conv2d_v2, A100, 7200s windows, all attempts passed). This is a revision of the stage-2 Skill using the stage-2 execution evidence; no test-set feedback exists.",
+  "changes": [
+    {
+      "change": "SKILL.md Hard submission rules: added an explicit warning that process-global backend flags (e.g. cuDNN autotune/benchmark toggles) set inside the submission leak into the correctness oracle, which runs in the same process, and can inflate the oracle's own numerical error so the candidate fails correctness; requires restoring/scoping any such flag or, preferably, touching no global state at all.",
+      "evidence": "round-01 repeat-01 final report, 'Rejected/reverted attempts': candidate-004 set cudnn.benchmark=True inside the submission; the flag is not restored by the reference's DeterministicContext, changed the oracle's algorithm choice on some shapes and inflated oracle error from margin 0.33 to 3.39 on shape 256/32/48/1; removed in candidate-005, and the apparent 19.5->18.7 ms speedup was measurement noise, not the flag.",
+      "source_evidence": [
+        "history/round-01/executions/repeat-01/final/report.md (rejected/reverted attempts section)",
+        "history/round-01/executions/repeat-01/attempts (candidate-004 -> candidate-005 reversion)"
+      ]
+    },
+    {
+      "change": "SKILL.md Numerical-margin discipline: added (a) per-stage precision mixing as the profitable middle ground — fp32 forward transforms widened to fp64 for the dominant contraction, accepted only when per-variant margin probes stay clearly inside the reference's error floor on the ranked row and a randomized sweep, and rejected when the speed benefit is not measurable; (b) the observation that the fp32 reference itself can be out of tolerance on off-grid shapes, so such failures are not candidate defects and must not be chased.",
+      "evidence": "round-01 reports: repeat-00 shipped fp32 filter transform (candidate-006, 18.77->17.57 ms) and fp32 image+filter transforms with fp64 contraction (candidates 007/008, 17.8/17.2 ms) with margins 0.079-0.475 vs reference floor 0.33; repeat-01 shipped the equivalent variant with randomized-sweep margins 0.095-0.641 and error vs exact fp64 convolution ~1e-11; a fp32 inverse-transform variant (margin 0.552, no measurable benefit) was not shipped. repeat-01 report 'Numerical-margin evidence' records reference margin 1.43 vs exact arithmetic on size 160/k16/c96. TF32 (460), fp16 (359), bf16 (2649), complex64 (0.53-0.74) all rejected.",
+      "source_evidence": [
+        "history/round-01/executions/repeat-00/final/report.md (candidate table 006-008)",
+        "history/round-01/executions/repeat-01/final/report.md (numerical-margin evidence section)"
+      ]
+    },
+    {
+      "change": "SKILL.md technique ladder entry 4 (fusion and memory layout): extended with the stage-2 measured layout wins — flat reshape(...).T.contiguous() instead of multi-axis permute(...).contiguous() on complex data (6.5 ms -> 1.2 ms), viewing the GEMM output back to spatial-major order so the inverse transform consumes it without any frequency-major transpose, cutting whole kernels (per-call zero-fill removal, cheaper-precision transform of the small operand) — plus the general rule to make the consumer use the producer's natural layout via a view before writing any transpose.",
+      "evidence": "round-01 repeat-01 report candidate table: candidate-003 (plain .T.contiguous() layout change, 21.48 ms), candidate-004 (prod.view + irfftn(dim=(0,1)), no transpose, 19.52 ms), candidate-006/007 (fp32 kernel/image transforms, 17.57/17.04 ms); repeat-00 report candidates 004-005 (zero-fill removal, (C,B,Hp,Wp) canvas layout, 20.99/18.77 ms).",
+      "source_evidence": [
+        "history/round-01/executions/repeat-00/final/report.md",
+        "history/round-01/executions/repeat-01/final/report.md"
+      ]
+    },
+    {
+      "change": "SKILL.md Budget policy and technique-playbook.md scheduling section: tightened the first-scored-candidate target to ~10-15 min and recorded that the stage-2 guidance worked — first improvement moved from ~27-30 min (stage 1, both repeats) to ~11 min (stage 2, both repeats) with the objective improving from about -4.21 to -5.40 — so future executors should keep following it rather than treating it as unvalidated advice.",
+      "evidence": "repeat-summary.json first_improvement_s: round-00 1791s/1603s vs round-01 645s/645s (repeat-00/repeat-01 respectively); combined_log_objective means -4.210 (round-00) vs -5.396 (round-01); final best latency 0.0274 s vs 0.0171 s.",
+      "source_evidence": [
+        "history/round-00/repeat-summary.json",
+        "history/round-01/repeat-summary.json"
+      ]
+    },
+    {
+      "change": "technique-playbook.md: updated to cover all four repeats (stage-1 and stage-2 arcs with numbers), added the stage-2 precision-mixing facts and rejected-variant margins to the margin-discipline section, added the off-grid reference-out-of-tolerance observation, extended the layout-polish ladder entry with the measured wins, and replaced the previously optimistic note about submission-local backend flags with the stage-2 correction: the autotune flag inflated oracle error (0.33 -> 3.39) and its speedup was noise, so global flags must be restored/scoped and the safest submission touches no global state.",
+      "evidence": "Synthesis of both round-01 final reports and both repeat summaries; every number is cited in the reports. No example code, shapes-specific answer tables, or submission contents were copied — only measured performance/correctness evidence generalized into guidance.",
+      "source_evidence": [
+        "history/round-01/executions/repeat-00/final/report.md",
+        "history/round-01/executions/repeat-01/final/report.md",
+        "history/round-01/repeat-summary.json"
+      ]
+    },
+    {
+      "change": "Carried forward unchanged: hard submission rules (stream-substring ban, 1MB/UTF-8/name, evasion prohibitions), 7200s-only budget policy (no 120s/300s/30s caps), protocol-defined log-latency-endpoint objective, workflow, verification and recording sections, references/evaluator-and-scoring.md and references/submission-rules.md.",
+      "evidence": "All 13 attempts across both stage-2 repeats passed precheck and scoring with zero rule violations (repeat-summary.json: independent_acceptance_passes=2, all attempts status=passed); protocol.json confirms executor_command_policy=budget_only and objective=log-latency-endpoint unchanged for stage 3. The stage-2 schedule/margin guidance is now validated by execution and needed no structural change, only the tightened numbers above.",
+      "source_evidence": [
+        "history/round-01/repeat-summary.json",
+        "protocol.json",
+        "platform-contract.md"
+      ]
+    }
+  ],
+  "not_done": [
+    "No test-set feedback was available (test_tasks empty in protocol.json); revisions are evidence-informed only from the four same-arm training repeats.",
+    "With n=2 repeats per stage the stage-1 -> stage-2 objective gain (-4.21 -> -5.40) cannot be cleanly attributed to the Skill vs executor variance, though the first-improvement-time shift (1791/1603s -> 645/645s) is consistent across all four runs and matches the guidance.",
+    "No guidance yet on operators outside the conv/linear-map family (reductions, elementwise, attention); the recorded evidence is conv-only, so the Skill generalizes by method (margin probes, scheduling, ladder) rather than by measured cross-family data."
+  ],
+  "gpu_work_executed": false,
+  "internet_research": {
+    "performed": false,
+    "queries": [],
+    "note": "All revisions derived from local history evidence (round-00/round-01 Skills, repeat summaries, final reports, attempt records, protocol.json). No web searches were run; no benchmark solutions, other experiment Skills/results, or held-out answers were sought or exposed."
+  }
+}

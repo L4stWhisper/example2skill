@@ -1,0 +1,52 @@
+{
+  "task_id": "conv2d_v2",
+  "auc": {
+    "budget_s": 7200.0,
+    "baseline_s": 5.949039876302083,
+    "auc_s2": 42833.087109375,
+    "mean_best_latency_s": 5.949039876302083,
+    "normalized_auc": 1.0,
+    "final_best_latency_s": 5.949039876302083,
+    "first_improvement_s": null,
+    "curve": [
+      {
+        "t_s": 0.0,
+        "latency_s": 5.949039876302083,
+        "source": "reference_baseline"
+      },
+      {
+        "t_s": 7200.0,
+        "latency_s": 5.949039876302083,
+        "source": "end_of_fixed_horizon"
+      }
+    ],
+    "attempts": []
+  },
+  "accepted_final_latency_s": 5.963763020833333,
+  "selected_source": "reference_fallback",
+  "submission_sha256": "82ecbadfd10f4d47163bf039002f0752a3c1ee9bf7d2d34adc20e3c04af25414",
+  "skill_files": {
+    "SKILL.md": "889d9a1a55e4a8496df52bf018df37f41b38ad53a7a1967b98b7c9efe8b64130",
+    "references/technique-playbook.md": "32d869dc0a9d2be682a679c30cbe6b942e218f19fda6fe828098d90ff284a950",
+    "references/submission-rules.md": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+    "references/evaluator-and-scoring.md": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0"
+  },
+  "final_acceptance_changes_auc": false,
+  "final_acceptance_error": null,
+  "agent_report_describes_selected_code": false,
+  "feedback_to_training": true,
+  "gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+  "physical_gpu_index": 1,
+  "objective": {
+    "time_weighting": "linear",
+    "endpoint_weight": 0.5,
+    "weighted_normalized_linear_auc": 1.0,
+    "mean_log_latency_ratio": 0.0,
+    "geometric_mean_latency_ratio": 1.0,
+    "final_log_latency_ratio": 0.0,
+    "combined_log_objective": 0.0,
+    "combined_geometric_latency_ratio": 1.0,
+    "direction": "lower is better",
+    "status": "candidate_metric_not_legacy_score"
+  }
+}

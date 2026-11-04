@@ -1,0 +1,79 @@
+{
+  "stage": 6,
+  "stage_context": "Sixth stage of 8. history/round-00 through round-04 provide the stage-1..5 Skills plus ten recorded same-arm executor episodes on conv2d_v2 (eleven 7200s repeats total, of which ten were productive; one stage-3 infrastructure retry produced zero attempts). This is a revision of the stage-5 Skill using the two stage-5 (round-04) execution repeats as new evidence; no test-set feedback exists.",
+  "changes": [
+    {
+      "change": "SKILL.md budget-policy item 4 (tail of the window): expanded from 'cheap falsified hypotheses' into an explicit structured pattern — a numbered hypothesis list with a measured keep/reject verdict each; recorded that one repeat closed twelve hypotheses (H1-H12: power-of-two frequency counts, Hermitian half-spectrum, GEMM operand roles, sub-integer tile neighbourhood, N-padding, contiguous tile buffers, decomposed 1-D transforms, flattened inverse-FFT batch, kernel-support transforms, transpose block geometry), all measured, all rejected, each closing a family with a number; added the framing that a documented reason the remaining ideas cannot help is a real deliverable ('measured floor', not 'ran out of time'), and that the one isolated 14% speedup among the twelve was still rejected on the margin probe — isolated speedups failing the margin probe do not ship.",
+      "evidence": "round-04 repeat-00 report continuation rounds H1-H12, every one with a measured number and a rejection, shipped bytes unchanged (sha256 stable); H2: 9.38 vs 10.81 ms but margin ~1e6.",
+      "source_evidence": ["history/round-04/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md budget-policy item 1: refreshed first-passing times with the stage-5 outcomes (604s and ~12 min; six consecutive repeats with zero failed scored attempts since the pass gate was added) — the guidance band is unchanged, the evidence base grew.",
+      "evidence": "round-04/repeat-summary.json first_improvement_s 604.2; repeat-01 report 'first scored candidate was on the books ~12 minutes in'; all attempts passed in both repeats.",
+      "source_evidence": ["history/round-04/repeat-summary.json", "history/round-04/executions/repeat-01/final/report.md"]
+    },
+    {
+      "change": "SKILL.md workflow step 3.1 (fallback and dispatch guards): two additions. (a) The fallback path itself needs a margin audit — a plain cuDNN library fallback under process-default backend flags measured margins 15-432 against the deterministic oracle; prefer an explicit-arithmetic route (unfold + fp32 matmul, measured <=0.12) where you control the numerics. (b) Consider a separate small-shape route (chunked im2col + fp32 matmul below ~1e6 output elements) so private small shapes stay bit-exact where the fast reformulation only just fits tolerance. Also recorded the concrete guard set a winner shipped (non-CUDA/non-fp32/non-4-D/channels mismatch/oversized-kernel guard, per-buffer and total scratch caps, size-bounded plan cache, any-exception fallthrough that leaves the cache untouched, 3 GB transient guard).",
+      "evidence": "round-04 repeat-01 report: 'cuDNN is deliberately never used on the fallback path: with the process default flags (cudnn.allow_tf32 = True) F.conv2d measured margins of 15-432 ... the fallback is unfold + fp32 matmul (margins <= 0.12)'; 'Small problems (N·C_out·H_out·W_out <= 1e6) are routed to a chunked im2col + fp32 matmul path'; repeat-00 report Robustness section lists the guard set.",
+      "source_evidence": ["history/round-04/executions/repeat-01/final/report.md", "history/round-04/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md technique-ladder entry 2 (algorithmic substitution): added the cheap-algebraic-identity guidance — compute the kernel spectrum as conj(rfft2(w^T)) so the cross-correlation flip is free inside the conjugate, removing a 1.2 ms copy and the offset crop; updated the first-candidate examples (both stage-5 repeats scored 16.8 ms first candidates) and the delivered speedup range to 380-550x.",
+      "evidence": "round-04 repeat-01 report candidate-004 ('weight spectrum from rfft2(w^T).conj() instead of building a flipped wrap-around kernel (removes a 1.2 ms copy)') and algorithm step 3; repeat-00 report folds the same flip into its tiled transpose as a sign flip; both reports list 16,773/16,783 µs first candidates and 551.8x/450x final ratios.",
+      "source_evidence": ["history/round-04/executions/repeat-01/final/report.md", "history/round-04/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md technique-ladder entry 3 (custom kernels): added the pattern that did generalize in stage 5 — small Triton kernels for pure data movement beside library arithmetic (tiled transposes and a fused permute-gather at ~400 GB/s vs ~145 GB/s for PyTorch's generic transpose), verified bit-exact against the torch equivalent, with a buggy stitch kernel (2.9% of the call) dropped rather than debugged. Custom data movement generalizes; custom arithmetic did not.",
+      "evidence": "round-04 repeat-00 report custom-kernels section: '_transpose_kernel ... ~145 GB/s ... a tiled out-of-place kernel reaches ~400 GB/s'; '_stitch_kernel ... hit block-indexing bugs ... dropped rather than debugged ... the plain permute+reshape ... costs only 0.31 ms of the 10.8 ms total (2.9 %)'.",
+      "source_evidence": ["history/round-04/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md technique-ladder entry 4 (fusion/layout): appended the stage-5 rejected list — writing into the caller's output buffer, contiguous tile buffers before the FFT, cuBLAS-friendly N-padding (extra flops cost more than alignment recovered), fused transforms over concatenated batches, decomposed two-stage transforms of a padded operand, and swapped GEMM operand roles (28% worse) — with the positive counter-rule that a strided as_strided gather into the existing padded buffer beats explicit copies and cuFFT absorbs its own padding optimally. Entry 6 (parameter tuning): added the sharp-optimum fact (every 1-2 px neighbour of 64x56 >=0.79 ms worse; exact-height geometries 14.98-25.86 ms vs 13.20 ms padded — a few padded rows beat exact division) and the private-shape autotune caveat (each new shape pays it once, inside the untimed first call; bound it and let the cost model cover the rest).",
+      "evidence": "round-04 repeat-00 report H3 (13.88 vs 10.80 ms), H4 (neighbour sweep), H6 (N-padding 11.65 vs 10.80), H7 (contiguous tile buffer 11.05 vs 10.80), H8 (two-stage transform 3.41 vs 2.52 ms); repeat-01 report remaining-limits (height-exact geometries, explicit pre-pad bit-identical, fused cat within noise, strided caller-buffer write raised setStorage out-of-bounds, GEMM role table).",
+      "source_evidence": ["history/round-04/executions/repeat-00/final/report.md", "history/round-04/executions/repeat-01/final/report.md"]
+    },
+    {
+      "change": "SKILL.md numerical-margin section: (a) recorded the stage-5 tensor-core rejection (1.4-3.6 ms faster on the GEMM, rejected at margins 77-3380x) and that complex32 bmm may be unimplemented while a 4-real-GEMM split measured 2.3x slower — check the cheap rung exists before climbing; (b) added the per-stage precision ablation method: complex128 in the GEMM alone changed the margin not at all (0.593 vs 0.593) while fp64 everywhere gave ~0 margin at ~2x the time — localizing the error to the fp32 transforms and identifying which stage to widen; (c) added the third off-grid reference-out-of-tolerance data point (reference error 0.98 of tolerance, candidate error vs exact truth 0.14-0.17); (d) expanded the wrong-reformulation bullet with the Hermitian half-spectrum case (genuine 14% isolated speedup, margin ~1e6) and the inexpressibility verdict rule — decide 'wrong implementation' vs 'mathematically inexpressible in this representation' in minutes before retrying.",
+      "evidence": "round-04 repeat-00 report: 'fp16/bf16 tensor-core contractions were measured (1.4–3.6 ms faster on the GEMM) and rejected on the margin probe: margins 77–3380×'; H2 root-cause paragraph (rfft layout, k2 in unstored half). repeat-01 report: 'doing only the GEMM in complex128 changes nothing (0.593 vs 0.593) while fp64 transforms plus fp64 GEMM give a ~0 margin at roughly 2× the time'; 'torch.complex32 is not implemented for bmm in this build, and splitting into four real GEMMs measured 2.3× slower'; 'the fp32 reference's own error ... is 0.98 of tolerance ... the candidate's error against fp64 truth on that shape is only 0.14–0.17'; quarter-spectrum entry counting (953 of 2627).",
+      "source_evidence": ["history/round-04/executions/repeat-00/final/report.md", "history/round-04/executions/repeat-01/final/report.md"]
+    },
+    {
+      "change": "SKILL.md caching section: appended the stage-5 counter-result on per-call operand preparation — the two-stage transform-on-native-support route measured slower than cuFFT's single padded rfft2 (extra zero-fill + second launch beat the saved butterflies) and an explicit pre-pad was bit-identical and within noise — reinforcing that the preparation cost is real and worth attacking but each attack must be measured end-to-end.",
+      "evidence": "round-04 repeat-00 report H8: two-stage route '3.41 / 2.74 / 0.75 ms versus 2.52 / 2.32 / 0.64 ms for the single padded rfft2 ... Rejected'; repeat-01 report: 'Pre-padding the weight ... is bit-identical and end-to-end indistinguishable (13.200 vs 13.200 ms)'.",
+      "source_evidence": ["history/round-04/executions/repeat-00/final/report.md", "history/round-04/executions/repeat-01/final/report.md"]
+    },
+    {
+      "change": "SKILL.md verification section: added the fallback-snapshot practice (keep a separate file per kept candidate so a regression or bad edit can always be reverted to the exact scoring bytes; a mid-ladder 14.4 -> 15.9 ms regression was survived this way) and the second noise-floor data point (byte-identical resubmission 13.212/13.209 ms, 0.03% apart). Anti-patterns: added the small/private-shape routing rule, the fallback-margin-audit rule, and the do-not-retry-blind rule (decide wrong-implementation vs inexpressible first).",
+      "evidence": "round-04 repeat-01 report deliverables ('Fallback snapshots of every kept candidate: cand/sub-00N-*.py') and candidates 005/006 (13 212 vs 13 209 µs); stage-4 repeat-A mid-ladder regression 14.4 -> 15.9 ms kept the better snapshot (round-03 repeat-00 arc, already recorded).",
+      "source_evidence": ["history/round-04/executions/repeat-01/final/report.md", "history/round-03/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md workflow step 1 and technique-ladder intro: updated stage counts to five stages / ten productive repeats; recorded that two repeats independently established the deterministic-wrapper reference cost (5.9 s vs 106-107 ms fast library mode).",
+      "evidence": "round-04 repeat-00 report: 'the same library call outside that context costs 107 µs'; repeat-01 report: 'cuDNN's deterministic algorithm takes ~106 ms per call in isolation'.",
+      "source_evidence": ["history/round-04/executions/repeat-00/final/report.md", "history/round-04/executions/repeat-01/final/report.md"]
+    },
+    {
+      "change": "references/technique-playbook.md: added the full stage-5 repeat arcs (7- and 6-attempt all-passing ladders with numbers; H1-H12 inventory; the ~20 rejected variants; the proved-impossible quarter-spectrum and the margin-audited fallback), updated the scheduling section (stage-5 first-improvement times, the numbered-hypothesis tail pattern as rule 6), extended the technique ladder (conj-identity, Triton data-movement pattern, stage-5 rejected layout list, sharp tile optimum and exact-height geometries), extended the precision section (stage-5 all-fp32 margins and the per-stage ablation, complex32/4-GEMM facts, 77-3380x tensor-core rejection, third off-grid case, inexpressibility verdict), extended the caching section (fallback margin audit, small-shape exact route, native-support counter-result), and added pitfalls (isolated speedup not surviving end-to-end).",
+      "evidence": "Synthesis of history/round-04 repeat-00 and repeat-01 final reports and repeat-summary.json; every number is cited in those reports. Stage-5 counts: repeat-00 7 scored attempts all passing (plus 12 unscored falsified hypotheses), repeat-01 6 scored attempts all passing; both selected best_in_budget with zero rule violations and 2/2 acceptance passes.",
+      "source_evidence": ["history/round-04/executions/repeat-00/final/report.md", "history/round-04/executions/repeat-01/final/report.md", "history/round-04/repeat-summary.json"]
+    },
+    {
+      "change": "Carried forward unchanged: hard submission rules (stream-substring ban, never-write list of global flags, 1MB/UTF-8/name, evasion prohibitions), 7200s-only budget policy (no 120s/300s/30s caps), protocol-defined log-latency-endpoint objective, workflow structure, scoring/recording sections, and references/evaluator-and-scoring.md and references/submission-rules.md (byte-identical to the stage-5 Skill's copies).",
+      "evidence": "Both stage-5 repeats passed all prechecks and the full pipeline on every scored attempt with zero rule violations (round-04/repeat-summary.json: independent_acceptance_passes=2, zero failed attempts). protocol.json for stage 6 confirms executor_command_policy=budget_only, objective=log-latency-endpoint with endpoint_weight 0.5 and linear time weighting, executor_seconds=7200, reference_precomputed_handoff=true, parallel_repeats=true unchanged.",
+      "source_evidence": ["history/round-04/repeat-summary.json", "history/round-04/executions/repeat-00/result.json", "history/round-04/executions/repeat-01/result.json", "protocol.json", "platform-contract.md"]
+    }
+  ],
+  "not_done": [
+    "No test-set feedback was available (test_tasks empty in protocol.json); revisions are evidence-informed only from the recorded same-arm training repeats.",
+    "With n=2 repeats per stage, stage-over-stage latency trends (26-29 -> 13.3-15.3 -> 10.8-13.2 ms) are consistent with both Skill improvement and executor variance; the Skill claims mechanisms, not causal attribution.",
+    "No guidance yet on operators outside the conv/linear-map family (reductions, elementwise, attention); the recorded evidence is conv-only, so the Skill generalizes by method (margin probes, failure diagnosis, scheduling, ladder) rather than by measured cross-family data.",
+    "The all-fp32 vs fp32+complex128 precision split across repeats remains unresolved; the Skill now records the per-stage ablation as the decision tool rather than mandating one choice.",
+    "The measured tile optima and stage timings are A100-at-300MHz-specific; the Skill deliberately teaches the sweep/autotune method, not the specific tile table (no task-specific answer tables are encoded)."
+  ],
+  "gpu_work_executed": false,
+  "internet_research": {
+    "performed": false,
+    "queries": [],
+    "note": "All revisions derived from local history evidence (round-00..04 Skills, repeat summaries, final reports, result.json files, protocol.json, platform-contract.md, artifact/submission.py). No web searches were run; no benchmark solutions, other experiment Skills/results, or held-out answers were sought or exposed."
+  }
+}

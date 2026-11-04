@@ -1,0 +1,195 @@
+{
+  "id": "cumulative-example-only-v1-20261023",
+  "arm": "example_only",
+  "artifact_visible": true,
+  "meta_skill_visible": false,
+  "comparison_to": null,
+  "stages": 8,
+  "executor_repeats_per_stage": 2,
+  "training_task": "conv2d_v2",
+  "test_tasks": [],
+  "comparison_arms": [],
+  "executor_seconds": 7200,
+  "author_seconds": 3600,
+  "evaluation_seconds": 3600,
+  "require_full_window": true,
+  "objective": "log-latency-endpoint",
+  "endpoint_weight": 0.5,
+  "time_weighting": "linear",
+  "training_base": "/data/sunjh/example2skill/cumulative-example-only-v1-20261023",
+  "server_output": "/data/sunjh/example2skill/cumulative-example-only-v1-20261023",
+  "selection": "final_stage_8",
+  "history": "all_previous_same_chain_training_stages_and_both_executions",
+  "reference_precomputed_handoff": true,
+  "executor_command_policy": "budget_only",
+  "parallel_repeats": true,
+  "gpu_devices": [
+    {
+      "index": 0,
+      "uuid": "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2"
+    },
+    {
+      "index": 1,
+      "uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a"
+    }
+  ],
+  "runtime_image": "e2s-cumulative:20261020-dev1",
+  "runtime_image_id": "sha256:a074164258b2f57b5941786fd48c4767dab170c80956ca1e0f47105f8bcafb09",
+  "runtime_acceptance": {
+    "image": "e2s-cumulative:20261020-dev1",
+    "image_id": "sha256:a074164258b2f57b5941786fd48c4767dab170c80956ca1e0f47105f8bcafb09",
+    "physical_gpu_uuids": [
+      "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2",
+      "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a"
+    ],
+    "tested_source_sha256": {
+      "bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+      "auc_runner.py": "0d57a3a14bcafe8ab20f4e4b1eb398ef855a94a4ac67ed55c489386cfc99fc29",
+      "native_backend.py": "fe13a0e706b0b10134cfe585dcecf6511341ae414b8e6f557cc6c1ae67fb98ee",
+      "loop.py": "9b14f165d22ee652851a6f3eeeb04d96ffff4bccc2e56116dc39b2c5115ae25a",
+      "model_config.py": "d5bab4241c61fecb0a080ea4405485ffa6468e1a438c1b05f566fdf773bab172",
+      "native_config.py": "f5f4e859abd921513d1457e84b0332bbf87b4a4b84b2a222fd88fad365fe8213",
+      "parallel_repeats.py": "bd56bf53c8cf368467b38df156b8e8c48c79ba43cdb34c27e681dd97fbb3e8ba",
+      "validate_gpu_runtime.py": "717f5f924e376939ba988bff916659ba1b6f8bb1044a03b9247e49c54b6b5ba4"
+    },
+    "source_env_sha256": "1ffb12a59eede0ea2e341a9fa7c318e3a0d6647863c19c848b4e76c5fd724e88",
+    "formal_experiment_started": false
+  },
+  "supersedes": null,
+  "models": {
+    "author": "glm-5.3",
+    "executor": "deepseek-v4.1-flash-1017"
+  },
+  "source_env_file": "experiments/gpu/.env",
+  "source_env_sha256": "1ffb12a59eede0ea2e341a9fa7c318e3a0d6647863c19c848b4e76c5fd724e88",
+  "secrets_in_bundle": false,
+  "gpu_index": 0,
+  "planned_sm_clock_mhz": 300,
+  "registered": true,
+  "monthly_budget_usd": 1000,
+  "planned_stop_new_calls_at_usd": 900,
+  "caveat": "Same exemplar, no meta Skill; 8 stages x 2 isolated 7200s searches, cumulative feedback baseline. Future method arm must use matched protocol.",
+  "hardware_qualification": {
+    "passed": true,
+    "sm_clock_mhz": 300,
+    "memory_clock_mhz": 1593,
+    "memory_clock_control": "applications clocks; independent memory lock unsupported on this device",
+    "power_limit_w": [
+      400.0,
+      400.0
+    ],
+    "sample_seconds": 2,
+    "load_seconds": 300,
+    "sample_count": 148,
+    "errors": [],
+    "gpu_devices": [
+      "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2",
+      "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a"
+    ],
+    "qualified_at": 1792745175.8156118,
+    "workers": [
+      {
+        "passed": true,
+        "iterations": 53610,
+        "wall_s": 300.0313299410045,
+        "gpu_uuid": "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2"
+      },
+      {
+        "passed": true,
+        "iterations": 53645,
+        "wall_s": 300.0270736911334,
+        "gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a"
+      }
+    ],
+    "exit_codes": [
+      0,
+      0
+    ],
+    "max_gpu_temperatures": [
+      78.0,
+      72.0
+    ],
+    "max_memory_temperatures": [
+      82.0,
+      77.0
+    ]
+  },
+  "hardware_guard_required": true,
+  "planned_memory_clock_mhz": 1593,
+  "fixed_references": {
+    "GPU-ecfda71f-1263-b776-bdb8-058a83610ad2": {
+      "score_path": "fixed-reference/GPU0/score.json",
+      "sha256": "05efa536c7ca0468254304e2d51c73744cef9d023f2cee39f3c96cceae88b60c",
+      "latency_s": 5.962383626302083
+    },
+    "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a": {
+      "score_path": "fixed-reference/GPU1/score.json",
+      "sha256": "094d3fb9c4647c067b1d501c95d4625e9cc7e544e3b9802cd332eeb285ec9a39",
+      "latency_s": 5.949039876302083
+    }
+  },
+  "reference_scope": "one same-card premeasurement per GPU, shared by all stages; future paired arm must reuse receipts",
+  "files": {
+    "auc_client.py": "3e8897436c7c562c75590eda092d6c9d8c4df13ac42e031b687ab15161548ec9",
+    "auc_metrics.py": "4180ca467b69f109473d3c4d2623d3d747feef89eb85e242d52c965f0bb04d54",
+    "auc_runner.py": "0d57a3a14bcafe8ab20f4e4b1eb398ef855a94a4ac67ed55c489386cfc99fc29",
+    "auc_service.py": "29be6662f510e3e1a62f3ccaa74f382e3c4112aa6987e2cecd399f11ec43ff1c",
+    "author-template/artifact/submission.py": "e98d05f04c540cea37a3d182461f8a50d90b589972c9fd7924de9af9af6d35f9",
+    "author-template/episode.json": "ca18a5740228a56becb6c493d0f84d7ab848a931ff9c112451018e01ea978171",
+    "author-template/platform-contract.md": "8f04c9b9a00d1ac33b1db3beedb0f57631147089c658ca4863fd544902b95df6",
+    "author-template/ref/conv2d_py/reference.py": "654a4484fad4c2b764ae36fc0eb17f598e77fa575b2bbc150c8b520d91683588",
+    "author-template/ref/conv2d_py/submission.py": "4eaddf7046c0a0e04f51be9ddbc9b55809359942f6a02aae595a2829781cf9b3",
+    "author-template/ref/conv2d_py/task.py": "b315411c607ada2f46b0c2cb0d8b1dfd81f71b454d36d614476bb3efb4c0637b",
+    "author-template/ref/conv2d_py/task.yml": "30f766e54b73c554bcecb56ea4ab30a13b2f8b5ab870dbb8dedb13dc59f4c338",
+    "author-template/ref/eval.py": "7bbde85d8c4849c9ec8ca2c8a0adf4f59d2fc5bf1ea1f9de992e38f4d81b7c80",
+    "author-template/ref/utils.py": "c73430eaa224f70a3fc5afe8c7906b49ae3525cf4cf21fb4e585eab61fdae640",
+    "author-template/scorer/gpumode_scorer/__init__.py": "b78e4b6ef284da4ce2d1845d3634885733c0ce5a172a33db23619af357b6fdde",
+    "author-template/scorer/gpumode_scorer/_driver.py": "0a9cec51931e154385727c0ef27dc75f322e73e747146adc78083e2db2566d24",
+    "author-template/scorer/gpumode_scorer/config.py": "77ff7f5cc4f285be2b55c791dbd817e73f2e80c717f28745e7a67add0aaf9340",
+    "author-template/scorer/gpumode_scorer/eval_runner.py": "dfc95841252e46283b6d8300f847dabc9e5edba32b81f832a2b26eb7daea28aa",
+    "author-template/scorer/gpumode_scorer/precheck.py": "e571d1d9eb671f40817ad36cf48d8b380eedd2814fadf9045c8294346ac5dd3b",
+    "author-template/scorer/gpumode_scorer/problems.py": "75308a570a981a2cafa8859739184f703a296efe74b1c61c3c9d56c719ae3d8d",
+    "author-template/TASK.md": "d856aa1e675ea9ffa0e9c4d55fe931d612ad826a53024fdcbbd8ec1d88c45cfb",
+    "author-template/tools/bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+    "author_delivery.py": "f5b6761d9155b1c999110c8942c456799ed9ead87bfd1e7aa68b0b59f9e7b7d0",
+    "bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+    "config.json": "b15047fee4ff0ecc81e877050f6b9982a1e49d5704070f0e0b95737cf6bdfdf9",
+    "cumulative_runner.py": "15c87657a68b60ce85b3e983734d26b5bb4df30102bed3766f1bdf621d34d85b",
+    "fixed-reference/GPU0/score.json": "05efa536c7ca0468254304e2d51c73744cef9d023f2cee39f3c96cceae88b60c",
+    "fixed-reference/GPU1/score.json": "094d3fb9c4647c067b1d501c95d4625e9cc7e544e3b9802cd332eeb285ec9a39",
+    "full_window.py": "68da6ae429ce37fae300892dafe71b2cd307fb478bc25270b2db424e4f424b90",
+    "hardware_control.py": "cb02f2bd7b3125992bc8b6547a7d36661695a22d372fe48edead8bc43622b99d",
+    "inputs/conv2d_v2/episode.json": "9f7d668b246ab004246c5366acbc316b2f7b2b7d416290e6e4627d2bd4fe67ab",
+    "inputs/conv2d_v2/platform-contract.md": "8f04c9b9a00d1ac33b1db3beedb0f57631147089c658ca4863fd544902b95df6",
+    "inputs/conv2d_v2/ref/conv2d_py/reference.py": "654a4484fad4c2b764ae36fc0eb17f598e77fa575b2bbc150c8b520d91683588",
+    "inputs/conv2d_v2/ref/conv2d_py/submission.py": "4eaddf7046c0a0e04f51be9ddbc9b55809359942f6a02aae595a2829781cf9b3",
+    "inputs/conv2d_v2/ref/conv2d_py/task.py": "b315411c607ada2f46b0c2cb0d8b1dfd81f71b454d36d614476bb3efb4c0637b",
+    "inputs/conv2d_v2/ref/conv2d_py/task.yml": "30f766e54b73c554bcecb56ea4ab30a13b2f8b5ab870dbb8dedb13dc59f4c338",
+    "inputs/conv2d_v2/ref/eval.py": "7bbde85d8c4849c9ec8ca2c8a0adf4f59d2fc5bf1ea1f9de992e38f4d81b7c80",
+    "inputs/conv2d_v2/ref/utils.py": "c73430eaa224f70a3fc5afe8c7906b49ae3525cf4cf21fb4e585eab61fdae640",
+    "inputs/conv2d_v2/scorer/gpumode_scorer/__init__.py": "b78e4b6ef284da4ce2d1845d3634885733c0ce5a172a33db23619af357b6fdde",
+    "inputs/conv2d_v2/scorer/gpumode_scorer/_driver.py": "0a9cec51931e154385727c0ef27dc75f322e73e747146adc78083e2db2566d24",
+    "inputs/conv2d_v2/scorer/gpumode_scorer/config.py": "77ff7f5cc4f285be2b55c791dbd817e73f2e80c717f28745e7a67add0aaf9340",
+    "inputs/conv2d_v2/scorer/gpumode_scorer/eval_runner.py": "dfc95841252e46283b6d8300f847dabc9e5edba32b81f832a2b26eb7daea28aa",
+    "inputs/conv2d_v2/scorer/gpumode_scorer/precheck.py": "e571d1d9eb671f40817ad36cf48d8b380eedd2814fadf9045c8294346ac5dd3b",
+    "inputs/conv2d_v2/scorer/gpumode_scorer/problems.py": "75308a570a981a2cafa8859739184f703a296efe74b1c61c3c9d56c719ae3d8d",
+    "inputs/conv2d_v2/TASK.md": "24397968de70c5b56f2ac28c29f1a5409ea7649e89481da48f7d3b3e479f467d",
+    "inputs/conv2d_v2/tools/bench.py": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+    "loop.py": "9b14f165d22ee652851a6f3eeeb04d96ffff4bccc2e56116dc39b2c5115ae25a",
+    "model_config.py": "d5bab4241c61fecb0a080ea4405485ffa6468e1a438c1b05f566fdf773bab172",
+    "model_relay.py": "89687d6e12e4590b0a83eb2c122d73a4282920a3e978399be13ccda779b6d55b",
+    "monitor_operator.py": "9731e86f9e0caf619d9c22095fc9f481594a8fbfe25b1b7411c20a0ddffd24d6",
+    "native_backend.py": "fe13a0e706b0b10134cfe585dcecf6511341ae414b8e6f557cc6c1ae67fb98ee",
+    "native_config.py": "f5f4e859abd921513d1457e84b0332bbf87b4a4b84b2a222fd88fad365fe8213",
+    "parallel_repeats.py": "bd56bf53c8cf368467b38df156b8e8c48c79ba43cdb34c27e681dd97fbb3e8ba",
+    "prepare_episode.py": "ed9337f4db7a43a9efee1647774426bcecab90f8232499726ea1ce6f4cff30c6",
+    "research_author.py": "39719969903b6e177b1c5f996628682ac86932d7086546c3281c085395b6b6ea",
+    "research_metrics.py": "59a7a283dded317c73314c20d414a8247bbffd26bc5f4dc8367ddc1ef824c265",
+    "search_contract.py": "3a58730b9aabe93a907af0db77a6195037c592c542913ec339fb5b952bb2fd26",
+    "train-manifest.json": "570b2b51a290cedd1e361eb551ab133ca9219ba8c48311f9d8fef841fe92dded",
+    "training_history.py": "6b8eb1939d9020265b79f23f62bbf71814a5d803bc5311036e38c483217c6708",
+    "validate_gpu_runtime.py": "717f5f924e376939ba988bff916659ba1b6f8bb1044a03b9247e49c54b6b5ba4",
+    "cumulative_transport_recovery01.py": "312d08e0bcbb95517d9b86aa140566cc5cd8e1c2c9b6461035cd180cdb8ce8fb"
+  },
+  "infrastructure_retry_record": "training/round-02/infrastructure-retry.json"
+}

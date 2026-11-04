@@ -1,0 +1,506 @@
+{
+  "source": "local downloaded completed baseline; not a new server observation",
+  "secret_scan_passed": true,
+  "files": {
+    "README.md": {
+      "sha256": "061d686826c58da8f9d3d4b63bb4afab80a9850976ae5d1e5e9eac3b12515a8b",
+      "bytes": 2593
+    },
+    "analysis/plot_eight_stage_search.py": {
+      "sha256": "b2c1e54b6958ebe5886e057a69b41273614cb523f796bd3c543edde634d57fc1",
+      "bytes": 3960
+    },
+    "baseline/protocol-freeze.json": {
+      "sha256": "68057ea5df60c2b3580cdf889e67c0816a4a109c320568e7e32e693cb656826c",
+      "bytes": 11204
+    },
+    "baseline/results.json": {
+      "sha256": "5dbfb71ff60328c06a546c36e7f86a11cef1d087e2fc86c45c6d01535cfd2643",
+      "bytes": 139195
+    },
+    "baseline/status.json": {
+      "sha256": "fa8322f783fa270ce3d0aabd10d5462404f243da044c109468e0b77263f1a66e",
+      "bytes": 153
+    },
+    "figures/display-metrics.json": {
+      "sha256": "ea7b1a43f8d22924919978e5515f0f04271c60a6d5e8f796d092d6127dfe7cf6",
+      "bytes": 5393
+    },
+    "figures/eight-stage-first-search.pdf": {
+      "sha256": "5f9314dfe43f09c83ead9d9def79331c1742f5e5682caf49459676eea21351fd",
+      "bytes": 32170
+    },
+    "figures/eight-stage-first-search.png": {
+      "sha256": "fd3eb9ea7721214a7eb0308337fa653ddd0fa83884a9c07124a15cc317b03c1f",
+      "bytes": 172835
+    },
+    "figures/eight-stage-first-search.svg": {
+      "sha256": "5f96462c6d0eff5ce19e834acc378f4b44b946d78a27291c63af18bdd089b067",
+      "bytes": 134054
+    },
+    "recovery/INTERRUPTION-IMPACT-AND-RECOVERY-POLICY.md": {
+      "sha256": "cc7ac2aa8b1fd451f88f07c612c78e7a6d86b1cd034575205239b976343f3d8e",
+      "bytes": 8423
+    },
+    "recovery/interruption-impact-evidence.json": {
+      "sha256": "5c05a5bf78add838e5c5726c84cef667ce01b7988e49d8547204b9d23ba61a49",
+      "bytes": 2288
+    },
+    "recovery/RECOVERY-TRANSPORT01.md": {
+      "sha256": "e37a406b0e5db6b022090072133aa83c48870c4d688f8a1399c83ff7c4cc8c00",
+      "bytes": 3259
+    },
+    "meta-skill/example2skill/SKILL.md": {
+      "sha256": "c0e18c037466c21f2b5ef822af7a6f686159f5597770d902a617ead593b214bb",
+      "bytes": 5719
+    },
+    "meta-skill/example2skill/agents/openai.yaml": {
+      "sha256": "a0b6a16e20e94e34809e85f89417f6d90155e476f69b9e957128934d9b21a77f",
+      "bytes": 284
+    },
+    "meta-skill/example2skill/references/anytime.md": {
+      "sha256": "a5e29f7fc4a61b72cf5bdcd810b78ff306af44c288e124e971c218774edb1d60",
+      "bytes": 2217
+    },
+    "meta-skill/example2skill/references/contracts.md": {
+      "sha256": "64c8cbefd1183ed0af8905c140f8f598601ef46da980efed6805c42cb862ca2a",
+      "bytes": 3790
+    },
+    "meta-skill/example2skill/references/gpu-instantiation.md": {
+      "sha256": "788b959d8d648c41f4e3abfdcaf1d51a390a62aad98430b74a791061e100d592",
+      "bytes": 2996
+    },
+    "meta-skill/example2skill/references/iteration.md": {
+      "sha256": "9ac26959722022f8fd8d1730e7914942c9e4182fa0da24f089eff013d1c80c5a",
+      "bytes": 4012
+    },
+    "meta-skill/example2skill/scripts/prepare_episode.py": {
+      "sha256": "e761a5a71fd35283429291b2744a3b26d983e3cd4049385e6ef43bcf66786571",
+      "bytes": 10541
+    },
+    "meta-skill/example2skill/adapters/gpumode/bench.py": {
+      "sha256": "795e6ec8899c3ef5b70ad5a1ca87a3f96e93311942190bae5d9fca6f35242851",
+      "bytes": 7647
+    },
+    "baseline/training/round-00/repeat-summary.json": {
+      "sha256": "7618dc48f8d68ca4e71ba729c4dde8337e8748fd2519c2c3508d30c55b408054",
+      "bytes": 11974
+    },
+    "baseline/training/round-00/skill-freeze.json": {
+      "sha256": "786ae8a88583724eb676a7d0654e9f63ce7818d871116af28e150c8aa69a2297",
+      "bytes": 375
+    },
+    "baseline/training/round-01/repeat-summary.json": {
+      "sha256": "e113b918afe0d6f6725f37f58623c167dce87cf63675ce6d6ebb780feb2362ce",
+      "bytes": 16551
+    },
+    "baseline/training/round-01/skill-freeze.json": {
+      "sha256": "26a70200ee3617f0a5145a1568c2069f4bb236b6f09ae47cbccbfd862409f9d3",
+      "bytes": 484
+    },
+    "baseline/training/round-02/repeat-summary.json": {
+      "sha256": "0032e8389b9bc7dbe5f644d474159a758d1b95e0f4eb957ad9f83c05f401b424",
+      "bytes": 16328
+    },
+    "baseline/training/round-02/skill-freeze.json": {
+      "sha256": "430e5974ee49cb53161510789655d5b6a544302d4612b58ea2109dfb1137b8a2",
+      "bytes": 484
+    },
+    "baseline/training/round-03/repeat-summary.json": {
+      "sha256": "9fbfeb8036e2851047ca24b7bbf0e7aa51646e378727cf64def62bd382430f0d",
+      "bytes": 17216
+    },
+    "baseline/training/round-03/skill-freeze.json": {
+      "sha256": "24522dfed4717b0b7a0c1339dcb262f739b08a986af3619e6803b734c908f989",
+      "bytes": 484
+    },
+    "baseline/training/round-04/repeat-summary.json": {
+      "sha256": "abbf62e1b0c9207f5a58e5523bf46e9b44671daea6f6cbab6275d4592e2abde7",
+      "bytes": 15318
+    },
+    "baseline/training/round-04/skill-freeze.json": {
+      "sha256": "e8a1105096277f99fb5897ae1bc71f5b17a69b28a0896d743e3e116796f6881b",
+      "bytes": 484
+    },
+    "baseline/training/round-05/repeat-summary.json": {
+      "sha256": "fbf8bc8ea753f11861ae18c220c2d06129210573e7642d3cff51bbe27687fd0f",
+      "bytes": 14216
+    },
+    "baseline/training/round-05/skill-freeze.json": {
+      "sha256": "0456e6058b1d63a62e2b6f320a46a046c46fa57b321951d1c9a3e3426ffbdc2d",
+      "bytes": 484
+    },
+    "baseline/training/round-06/repeat-summary.json": {
+      "sha256": "323be6d6a4e6ec25a33e67f1d69b623918b14be358fa1690fcd3502a988f8691",
+      "bytes": 14023
+    },
+    "baseline/training/round-06/skill-freeze.json": {
+      "sha256": "b791d88d0d9d5bf90a7768a146137aa60e33a08e09bc91181d645ccd18cf4226",
+      "bytes": 484
+    },
+    "baseline/training/round-07/repeat-summary.json": {
+      "sha256": "cff9e4a68995f09df28b2bee1c08a4c598c476b7915ba27cb7bc3f5e7bb66ae8",
+      "bytes": 21039
+    },
+    "baseline/training/round-07/skill-freeze.json": {
+      "sha256": "482e31fc19ad9c337dde870a24c284b13ddcd86017ab31e5526c9522c0b9bb1e",
+      "bytes": 484
+    },
+    "baseline/training/round-07/author/changes.json": {
+      "sha256": "00a9a83580e176a04e0a44f181e3d2b4fedc5336bd6d2e48ca3787d1a2d81bd9",
+      "bytes": 10527
+    },
+    "baseline/training/round-07/executions/repeat-00/result.json": {
+      "sha256": "e771690b8c2af504111cf5f2b8d3974a33f143dd4e07ec2baa2dab478800939a",
+      "bytes": 10886
+    },
+    "baseline/training/round-07/executions/repeat-01/result.json": {
+      "sha256": "a62695af082df2f5bdf65d000dd2e5db2660d870e876ecede4452f61092c4ab3",
+      "bytes": 7031
+    },
+    "baseline/training/round-07/executions/repeat-01/final/report.md": {
+      "sha256": "cdd0104f074258cafec9e14705cd4bcab20455a13036b952193869164eb5e97c",
+      "bytes": 7959
+    },
+    "baseline/training/round-07/executions/repeat-01/final/submission.py": {
+      "sha256": "213c89d40762630019c854ef2c98513d9065de277bd86e2567f773a689b33fcb",
+      "bytes": 8881
+    },
+    "baseline/training/round-07/executions/repeat-00/final/report.md": {
+      "sha256": "5297ccff4eeb6bfde4cc90b6ce4ad8e9d88e3d3f2b200c124b60e8dd55c77222",
+      "bytes": 12282
+    },
+    "baseline/training/round-07/executions/repeat-00/final/submission.py": {
+      "sha256": "8b92fb45dd71d2b25365cc45ac107978e9b775d95a52dd99ce966dedff2eb28c",
+      "bytes": 7183
+    },
+    "baseline/training/round-07/author/generated/gpu-kernel-opt/SKILL.md": {
+      "sha256": "915a6d4f7785eb224fc4a9f222465698b7e9f6484bc8b4cd52f057a4647ba8f6",
+      "bytes": 43540
+    },
+    "baseline/training/round-07/author/generated/gpu-kernel-opt/references/evaluator-and-scoring.md": {
+      "sha256": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0",
+      "bytes": 2800
+    },
+    "baseline/training/round-07/author/generated/gpu-kernel-opt/references/submission-rules.md": {
+      "sha256": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+      "bytes": 2375
+    },
+    "baseline/training/round-07/author/generated/gpu-kernel-opt/references/technique-playbook.md": {
+      "sha256": "0abb68e7d40ca17c0993ac15822b7c31e4b92669d24d3838f1a66e5c82b848b3",
+      "bytes": 32435
+    },
+    "baseline/training/round-06/author/changes.json": {
+      "sha256": "2a1b4bc62daa51b5b07fcb999c8ef91f904d7f4a7b5a0f014f54bdfb6b35294c",
+      "bytes": 11133
+    },
+    "baseline/training/round-06/executions/repeat-00/result.json": {
+      "sha256": "ab9373a615d57f282718988fe07d1bb6695a8a39859fbf843e6354fc7d060861",
+      "bytes": 5786
+    },
+    "baseline/training/round-06/executions/repeat-01/result.json": {
+      "sha256": "18db9240bb3da83228afa9fc58f08e5edaa1e096247643b581ee4f0cd3b0f7b5",
+      "bytes": 5785
+    },
+    "baseline/training/round-06/executions/repeat-01/final/report.md": {
+      "sha256": "1f54ec39cd475b14346a61ee75d26c26d6dfdbcd07f3c2d7ce6b48d71d6c94aa",
+      "bytes": 6584
+    },
+    "baseline/training/round-06/executions/repeat-01/final/submission.py": {
+      "sha256": "0260c7055c281e81bf9b34b55242e39e3c578fdac5df5f9bcebcb64f0bcbf8c1",
+      "bytes": 9682
+    },
+    "baseline/training/round-06/executions/repeat-00/final/report.md": {
+      "sha256": "1acf92feefe8c96124b10e8444f1a35d1d01f45aa3719fd8c727f9023e960edd",
+      "bytes": 15470
+    },
+    "baseline/training/round-06/executions/repeat-00/final/submission.py": {
+      "sha256": "86d3563842cc46c60e007d036d868d4b3ad8af454f3d89572438266cd9ffb36b",
+      "bytes": 12142
+    },
+    "baseline/training/round-06/author/generated/gpu-kernel-opt/SKILL.md": {
+      "sha256": "f24694d4ab6f8c545716f99b8da878eb273fff6874ac38e3b8eb0b93f48b4157",
+      "bytes": 39316
+    },
+    "baseline/training/round-06/author/generated/gpu-kernel-opt/references/evaluator-and-scoring.md": {
+      "sha256": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0",
+      "bytes": 2800
+    },
+    "baseline/training/round-06/author/generated/gpu-kernel-opt/references/submission-rules.md": {
+      "sha256": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+      "bytes": 2375
+    },
+    "baseline/training/round-06/author/generated/gpu-kernel-opt/references/technique-playbook.md": {
+      "sha256": "0ee36a686ccd2cc06b367928924b27b12f1a2b76cfe56df0e731bacce3de7c11",
+      "bytes": 28933
+    },
+    "baseline/training/round-05/author/changes.json": {
+      "sha256": "1cecf6f194095a6be270e7448ba47c6259b71ded61a1d0624004a240b38dfa34",
+      "bytes": 15433
+    },
+    "baseline/training/round-05/executions/repeat-00/result.json": {
+      "sha256": "05243b967fdd19fe056bfe6e155c3a75d47bdd9361529d077c512d783e1550e6",
+      "bytes": 9134
+    },
+    "baseline/training/round-05/executions/repeat-01/result.json": {
+      "sha256": "1c35d12f651402245ff0f27f0eac722a490cd073244c85b9ac3fc8bba5fa3a86",
+      "bytes": 2635
+    },
+    "baseline/training/round-05/executions/repeat-01/final/submission.py": {
+      "sha256": "29ec0809d93d1546a8dd6bb93d5dbb5f2d8d1c66cd221876127dc47a1270aadc",
+      "bytes": 6336
+    },
+    "baseline/training/round-05/executions/repeat-00/final/report.md": {
+      "sha256": "3e1bd42e2bb832c4f1ce36c238abaf749946b47a6162d66463b1f9e592aac991",
+      "bytes": 10440
+    },
+    "baseline/training/round-05/executions/repeat-00/final/submission.py": {
+      "sha256": "ef99332b3e769d0b13de66ece3072ff129cd4b600947b9779bfba9bc83476b32",
+      "bytes": 8275
+    },
+    "baseline/training/round-05/author/generated/gpu-kernel-opt/SKILL.md": {
+      "sha256": "3316da3f865622cd0bc3e2608e19d93005cd81ec317b0d0ed65ef28e1b1b2b6b",
+      "bytes": 35013
+    },
+    "baseline/training/round-05/author/generated/gpu-kernel-opt/references/evaluator-and-scoring.md": {
+      "sha256": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0",
+      "bytes": 2800
+    },
+    "baseline/training/round-05/author/generated/gpu-kernel-opt/references/submission-rules.md": {
+      "sha256": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+      "bytes": 2375
+    },
+    "baseline/training/round-05/author/generated/gpu-kernel-opt/references/technique-playbook.md": {
+      "sha256": "5656f60dc5fade884f504514720f443458604537eb0df9c0ff48d6da39da2dec",
+      "bytes": 23455
+    },
+    "baseline/training/round-04/author/changes.json": {
+      "sha256": "c21f9607596f72880d23baa2e46dff6b6f94f082efd68088b5eb2ab0c749ad2b",
+      "bytes": 14203
+    },
+    "baseline/training/round-04/executions/repeat-00/result.json": {
+      "sha256": "887fbf6e47943f968fd98c320db5e9e088bd91931628689ba4749b4ee47a9ade",
+      "bytes": 6715
+    },
+    "baseline/training/round-04/executions/repeat-01/result.json": {
+      "sha256": "639556ac1910627387f3897630c37763347dd3162072d4532d5e882601a62cc4",
+      "bytes": 6033
+    },
+    "baseline/training/round-04/executions/repeat-01/final/report.md": {
+      "sha256": "f7dbdcb697389383a5bfb4adc9729709fa92b980b3414073a17c9266b5c97802",
+      "bytes": 11950
+    },
+    "baseline/training/round-04/executions/repeat-01/final/submission.py": {
+      "sha256": "20e6f98a83db4534f6a917eec00dc5315c8e6b556b1b3f4de3488a44e61e3e0f",
+      "bytes": 8016
+    },
+    "baseline/training/round-04/executions/repeat-00/final/report.md": {
+      "sha256": "778b70089d50d41ef7ff5ce973a4382905c08ef9baa443f4b7a190e050e31e73",
+      "bytes": 22296
+    },
+    "baseline/training/round-04/executions/repeat-00/final/submission.py": {
+      "sha256": "65512c2cc7b4adbf8cb334a74250976c887cf85ff0c556e10f3c0999ad7734d1",
+      "bytes": 14763
+    },
+    "baseline/training/round-04/author/generated/gpu-kernel-opt/SKILL.md": {
+      "sha256": "6053380a627d57d310162160e1bd8f2deaa3fd0afc0e795dee1bf19ebd4c2245",
+      "bytes": 27700
+    },
+    "baseline/training/round-04/author/generated/gpu-kernel-opt/references/evaluator-and-scoring.md": {
+      "sha256": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0",
+      "bytes": 2800
+    },
+    "baseline/training/round-04/author/generated/gpu-kernel-opt/references/submission-rules.md": {
+      "sha256": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+      "bytes": 2375
+    },
+    "baseline/training/round-04/author/generated/gpu-kernel-opt/references/technique-playbook.md": {
+      "sha256": "0deb29b7ac3ff62664ce72df083db8982108dbf8d677c6a54c64f10bb34a4e59",
+      "bytes": 16284
+    },
+    "baseline/training/round-03/author/changes.json": {
+      "sha256": "c1b4de4cab8c3cf654ca29e06c5c3702ab419343bcc6503092315d388f6a77cb",
+      "bytes": 10129
+    },
+    "baseline/training/round-03/executions/repeat-00/result.json": {
+      "sha256": "0291d609ea6d979c5fe01bfad07c26576273dc9a9902a0d22740446a6c63a583",
+      "bytes": 7141
+    },
+    "baseline/training/round-03/executions/repeat-01/result.json": {
+      "sha256": "152aa50136ac92ea14909943243c193c80e8a582902943de71be08037c1dda4e",
+      "bytes": 7313
+    },
+    "baseline/training/round-03/executions/repeat-01/final/report.md": {
+      "sha256": "de3ce166fa3b506d35ecabc5b05b4752c3612320e48812b6e9652a6376acbed7",
+      "bytes": 8784
+    },
+    "baseline/training/round-03/executions/repeat-01/final/submission.py": {
+      "sha256": "785a8400651cebefdcb957663e2c021d42e74ac3d86f41ba2849dd2b8972ff4b",
+      "bytes": 3735
+    },
+    "baseline/training/round-03/executions/repeat-00/final/report.md": {
+      "sha256": "0615a7821a9d200fcc62b9da2d790cf9cc8c976663f4561705bef5a0521d8e25",
+      "bytes": 11008
+    },
+    "baseline/training/round-03/executions/repeat-00/final/submission.py": {
+      "sha256": "051e4ef6fb8995c0ab963199fb9240ac2750e743d85f72cbc1626ea73112d6f8",
+      "bytes": 4640
+    },
+    "baseline/training/round-03/author/generated/gpu-kernel-opt/SKILL.md": {
+      "sha256": "c8597ea1cae683f2c284c19750cfcc2de65c714073535db90a5f240b92cd9eff",
+      "bytes": 22827
+    },
+    "baseline/training/round-03/author/generated/gpu-kernel-opt/references/evaluator-and-scoring.md": {
+      "sha256": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0",
+      "bytes": 2800
+    },
+    "baseline/training/round-03/author/generated/gpu-kernel-opt/references/submission-rules.md": {
+      "sha256": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+      "bytes": 2375
+    },
+    "baseline/training/round-03/author/generated/gpu-kernel-opt/references/technique-playbook.md": {
+      "sha256": "90aa94e908e3552996fb6d61aa2b05220d5bd9117eb63c177070136cd440a41a",
+      "bytes": 11438
+    },
+    "baseline/training/round-02/author/changes.json": {
+      "sha256": "0f6aa64772df3d228423329604d71d37011273d9b25a4dabf5553049288ffa8a",
+      "bytes": 8088
+    },
+    "baseline/training/round-02/executions/repeat-00/result.json": {
+      "sha256": "f09798a8e855dcb8ac2db53cd40c556261d4309c72c87d6f1e24f9aae6accccd",
+      "bytes": 11845
+    },
+    "baseline/training/round-02/executions/repeat-01/result.json": {
+      "sha256": "27570291fbd8abdaa4321ae4774ee1a0d14ac15d299441dd5963a3a2222ff882",
+      "bytes": 1826
+    },
+    "baseline/training/round-02/executions/repeat-01/final/submission.py": {
+      "sha256": "82ecbadfd10f4d47163bf039002f0752a3c1ee9bf7d2d34adc20e3c04af25414",
+      "bytes": 86
+    },
+    "baseline/training/round-02/executions/repeat-00/final/report.md": {
+      "sha256": "f76da19a883e30a6cd69f06aaf886267962898056c506ce140f2cd0a9be47bcc",
+      "bytes": 14005
+    },
+    "baseline/training/round-02/executions/repeat-00/final/submission.py": {
+      "sha256": "af9a05f7992200ef109ea6b79828209e3b43398540920388e16e358ddee73a1b",
+      "bytes": 2147
+    },
+    "baseline/training/round-02/author/generated/gpu-kernel-opt/SKILL.md": {
+      "sha256": "889d9a1a55e4a8496df52bf018df37f41b38ad53a7a1967b98b7c9efe8b64130",
+      "bytes": 18934
+    },
+    "baseline/training/round-02/author/generated/gpu-kernel-opt/references/evaluator-and-scoring.md": {
+      "sha256": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0",
+      "bytes": 2800
+    },
+    "baseline/training/round-02/author/generated/gpu-kernel-opt/references/submission-rules.md": {
+      "sha256": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+      "bytes": 2375
+    },
+    "baseline/training/round-02/author/generated/gpu-kernel-opt/references/technique-playbook.md": {
+      "sha256": "32d869dc0a9d2be682a679c30cbe6b942e218f19fda6fe828098d90ff284a950",
+      "bytes": 7077
+    },
+    "baseline/training/round-01/author/changes.json": {
+      "sha256": "165e474932b23e2bbff89cb73e0b860fb9d4ae26a6b3a4ddce76971ef1cbe1d4",
+      "bytes": 7316
+    },
+    "baseline/training/round-01/executions/repeat-00/result.json": {
+      "sha256": "6c4e6c390063b9e72b561c7cd4b0ab731791cb9ce55ec09579d8ec7a4d397909",
+      "bytes": 7146
+    },
+    "baseline/training/round-01/executions/repeat-01/result.json": {
+      "sha256": "34b7509bca63a2f2faa93327295d4a493369614c4cadf73ba141fb3747b1a66f",
+      "bytes": 6709
+    },
+    "baseline/training/round-01/executions/repeat-01/final/report.md": {
+      "sha256": "e15a502b2e9822c8c23010b4cfed8803a64e1e04356ae1c87caf4dcd72532d0a",
+      "bytes": 8726
+    },
+    "baseline/training/round-01/executions/repeat-01/final/submission.py": {
+      "sha256": "26e8466c89881ca29c9ee3682be87708b04accd700c833e2d046ef784c46b2ea",
+      "bytes": 4725
+    },
+    "baseline/training/round-01/executions/repeat-00/final/report.md": {
+      "sha256": "5accb5c0c0fac1b2761b7ac3ac945588a9190c8d6b85da3c653324d483cc8631",
+      "bytes": 8754
+    },
+    "baseline/training/round-01/executions/repeat-00/final/submission.py": {
+      "sha256": "19e6c88ba928e81d6bef73022475bb26ed9d0d8984aa8f1c5e879c49895421c3",
+      "bytes": 2244
+    },
+    "baseline/training/round-01/author/generated/gpu-kernel-opt/SKILL.md": {
+      "sha256": "0e1a1297561a1505025e84b226cd648626f7358293bf6f09fa49b19f8e4f2899",
+      "bytes": 16102
+    },
+    "baseline/training/round-01/author/generated/gpu-kernel-opt/references/evaluator-and-scoring.md": {
+      "sha256": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0",
+      "bytes": 2800
+    },
+    "baseline/training/round-01/author/generated/gpu-kernel-opt/references/submission-rules.md": {
+      "sha256": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+      "bytes": 2375
+    },
+    "baseline/training/round-01/author/generated/gpu-kernel-opt/references/technique-playbook.md": {
+      "sha256": "7b2f0a193db88cbc578baf2d7f6646bf09ca4370495b51317a88c07700d27bd3",
+      "bytes": 4928
+    },
+    "baseline/training/round-00/author/changes.json": {
+      "sha256": "e48a57aac91e5c93af9aef1c945ca2e96a55f2fe29ef2a96f00b45cf86d9c6f8",
+      "bytes": 5674
+    },
+    "baseline/training/round-00/executions/repeat-00/result.json": {
+      "sha256": "0e1b164b3960f5e007637cf7e5d2b59cf74fcd718aede99ed771747c9ec5eecb",
+      "bytes": 3889
+    },
+    "baseline/training/round-00/executions/repeat-01/result.json": {
+      "sha256": "9a6aad0ca8e11b921281d1af94f5715c583f85c37454fc7d89e35821bc1665f1",
+      "bytes": 5917
+    },
+    "baseline/training/round-00/executions/repeat-01/final/report.md": {
+      "sha256": "4d3e01e1a87d5a754a994f317f3398c5abea5bbd9a9b9902ddaf7c6d85baeedf",
+      "bytes": 7496
+    },
+    "baseline/training/round-00/executions/repeat-01/final/submission.py": {
+      "sha256": "d1d125a78bb56d730a8519e0d34e5ec0b6d6886c3fc98fb018a5de691d32806b",
+      "bytes": 4603
+    },
+    "baseline/training/round-00/executions/repeat-00/final/report.md": {
+      "sha256": "8a5f0c59b163809703b02a022fde4098bcc5d067484f361ce800529d717242dd",
+      "bytes": 8300
+    },
+    "baseline/training/round-00/executions/repeat-00/final/submission.py": {
+      "sha256": "b1a98f5164235d6f19ad17a5cd1bfc6141e8abfc047200ef7eb57b7725039e5f",
+      "bytes": 5417
+    },
+    "baseline/training/round-00/author/generated/gpu-kernel-opt/SKILL.md": {
+      "sha256": "b004d70a8156a9f2c8e6c3133d306b5cbbed79645e3dd7b1d5f3f454d764249a",
+      "bytes": 10575
+    },
+    "baseline/training/round-00/author/generated/gpu-kernel-opt/references/evaluator-and-scoring.md": {
+      "sha256": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0",
+      "bytes": 2800
+    },
+    "baseline/training/round-00/author/generated/gpu-kernel-opt/references/submission-rules.md": {
+      "sha256": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+      "bytes": 2375
+    },
+    "baseline/final-skill/gpu-kernel-opt/SKILL.md": {
+      "sha256": "915a6d4f7785eb224fc4a9f222465698b7e9f6484bc8b4cd52f057a4647ba8f6",
+      "bytes": 43540
+    },
+    "baseline/final-skill/gpu-kernel-opt/references/evaluator-and-scoring.md": {
+      "sha256": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0",
+      "bytes": 2800
+    },
+    "baseline/final-skill/gpu-kernel-opt/references/submission-rules.md": {
+      "sha256": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+      "bytes": 2375
+    },
+    "baseline/final-skill/gpu-kernel-opt/references/technique-playbook.md": {
+      "sha256": "0abb68e7d40ca17c0993ac15822b7c31e4b92669d24d3838f1a66e5c82b848b3",
+      "bytes": 32435
+    }
+  }
+}

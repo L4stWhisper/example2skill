@@ -1,0 +1,155 @@
+{
+  "task_id": "conv2d_v2",
+  "auc": {
+    "budget_s": 7200.0,
+    "baseline_s": 5.949039876302083,
+    "auc_s2": 5831.742642633743,
+    "mean_best_latency_s": 0.8099642559213532,
+    "normalized_auc": 0.1361504163298408,
+    "final_best_latency_s": 0.010814122835795085,
+    "first_improvement_s": 966.4495208063163,
+    "curve": [
+      {
+        "t_s": 0.0,
+        "latency_s": 5.949039876302083,
+        "source": "reference_baseline"
+      },
+      {
+        "t_s": 966.4495208063163,
+        "latency_s": 0.014145194371541341,
+        "submission_sha256": "4c12bbf8c485e08b8eb55eba8a4af7cb8caa9d3a84fa636c854739d69db5ed29",
+        "attempt_id": "83f6e1e648e2485e94deec1669587509"
+      },
+      {
+        "t_s": 2699.844273249153,
+        "latency_s": 0.014144512176513671,
+        "submission_sha256": "382abb56202540e4e6a3f596fac7713a1fbe80e18d1fa6b9425204de922294e2",
+        "attempt_id": "298cf41e2d684ecc8d8297dd4389c376"
+      },
+      {
+        "t_s": 5180.767394513357,
+        "latency_s": 0.011796479860941568,
+        "submission_sha256": "3cbafc6611504237d4009db6e68406b289336b19982801c8c994609258fceb29",
+        "attempt_id": "88b7600d25504cf3afa776e4a4707a56"
+      },
+      {
+        "t_s": 5903.543628394138,
+        "latency_s": 0.011214847803115845,
+        "submission_sha256": "bfd56ad48dc0962084bd422aba7adc7f7e176160b35693d70da0f14f562dc30d",
+        "attempt_id": "ab22873126664640bbf451f93581fe5d"
+      },
+      {
+        "t_s": 6250.410434549209,
+        "latency_s": 0.010814122835795085,
+        "submission_sha256": "0260c7055c281e81bf9b34b55242e39e3c578fdac5df5f9bcebcb64f0bcbf8c1",
+        "attempt_id": "4dba5fe52d77486cb026bc57657eb251"
+      },
+      {
+        "t_s": 7200.0,
+        "latency_s": 0.010814122835795085,
+        "source": "end_of_fixed_horizon"
+      }
+    ],
+    "attempts": [
+      {
+        "attempt_id": "83f6e1e648e2485e94deec1669587509",
+        "sequence": 0,
+        "started_s": 904.6234725252725,
+        "submission_sha256": "4c12bbf8c485e08b8eb55eba8a4af7cb8caa9d3a84fa636c854739d69db5ed29",
+        "status": "passed",
+        "latency_s": 0.014145194371541341,
+        "completed_s": 966.4495208063163,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      },
+      {
+        "attempt_id": "298cf41e2d684ecc8d8297dd4389c376",
+        "sequence": 1,
+        "started_s": 2637.4230096912943,
+        "submission_sha256": "382abb56202540e4e6a3f596fac7713a1fbe80e18d1fa6b9425204de922294e2",
+        "status": "passed",
+        "latency_s": 0.014144512176513671,
+        "completed_s": 2699.844273249153,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      },
+      {
+        "attempt_id": "43471e82ddf1477f99fb02b591099631",
+        "sequence": 2,
+        "started_s": 4264.830300010275,
+        "submission_sha256": "0ae8b60a10e380398e651518dafa63596d76c496d5b3fec4212bbcd878f66709",
+        "status": "passed",
+        "latency_s": 0.01459711996714274,
+        "completed_s": 4339.737898623105,
+        "within_budget": true,
+        "counted": true,
+        "new_record": false
+      },
+      {
+        "attempt_id": "88b7600d25504cf3afa776e4a4707a56",
+        "sequence": 3,
+        "started_s": 5107.053295799997,
+        "submission_sha256": "3cbafc6611504237d4009db6e68406b289336b19982801c8c994609258fceb29",
+        "status": "passed",
+        "latency_s": 0.011796479860941568,
+        "completed_s": 5180.767394513357,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      },
+      {
+        "attempt_id": "ab22873126664640bbf451f93581fe5d",
+        "sequence": 4,
+        "started_s": 5778.854479638394,
+        "submission_sha256": "bfd56ad48dc0962084bd422aba7adc7f7e176160b35693d70da0f14f562dc30d",
+        "status": "passed",
+        "latency_s": 0.011214847803115845,
+        "completed_s": 5903.543628394138,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      },
+      {
+        "attempt_id": "4dba5fe52d77486cb026bc57657eb251",
+        "sequence": 5,
+        "started_s": 6117.393028434366,
+        "submission_sha256": "0260c7055c281e81bf9b34b55242e39e3c578fdac5df5f9bcebcb64f0bcbf8c1",
+        "status": "passed",
+        "latency_s": 0.010814122835795085,
+        "completed_s": 6250.410434549209,
+        "within_budget": true,
+        "counted": true,
+        "new_record": true
+      }
+    ]
+  },
+  "accepted_final_latency_s": 0.010813098907470703,
+  "selected_source": "best_in_budget",
+  "submission_sha256": "0260c7055c281e81bf9b34b55242e39e3c578fdac5df5f9bcebcb64f0bcbf8c1",
+  "skill_files": {
+    "SKILL.md": "f24694d4ab6f8c545716f99b8da878eb273fff6874ac38e3b8eb0b93f48b4157",
+    "references/technique-playbook.md": "0ee36a686ccd2cc06b367928924b27b12f1a2b76cfe56df0e731bacce3de7c11",
+    "references/submission-rules.md": "f093f7bad9a21b73447579917b66cbb0cf082ec697038d14fdf58d6280f1ab7a",
+    "references/evaluator-and-scoring.md": "d3705acc9846dc8a2180bd7931103be2a3ac951eaee7c88f40ef162500787ba0"
+  },
+  "final_acceptance_changes_auc": false,
+  "final_acceptance_error": null,
+  "agent_report_describes_selected_code": true,
+  "feedback_to_training": true,
+  "gpu_uuid": "GPU-32950e4f-bc45-c4d0-45ba-043b63ee1c7a",
+  "physical_gpu_index": 1,
+  "objective": {
+    "time_weighting": "linear",
+    "endpoint_weight": 0.5,
+    "weighted_normalized_linear_auc": 0.1361504163298408,
+    "mean_log_latency_ratio": -5.2954923526119435,
+    "geometric_mean_latency_ratio": 0.005014145040241089,
+    "final_log_latency_ratio": -6.310132170336057,
+    "combined_log_objective": -5.802812261474,
+    "combined_geometric_latency_ratio": 0.0030190524307744664,
+    "direction": "lower is better",
+    "status": "candidate_metric_not_legacy_score"
+  }
+}

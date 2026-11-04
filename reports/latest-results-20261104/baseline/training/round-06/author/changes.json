@@ -1,0 +1,55 @@
+{
+  "stage": 7,
+  "stage_context": "Seventh stage of 8. history/round-00 through round-05 provide the stage-1..6 Skills plus twelve recorded same-arm executor episodes on conv2d_v2 (thirteen 7200s repeats total, of which twelve were productive; one stage-3 infrastructure retry produced zero attempts). This is a revision of the stage-6 Skill using the two stage-6 (round-05) execution repeats as new evidence; no test-set feedback exists.",
+  "changes": [
+    {
+      "change": "SKILL.md budget-policy: inserted a new hard-checkpoint item (now item 3) targeting the stage-6 repeat-01 failure mode — a window that produced exactly ONE scored attempt (started ~29 min, passed at 16.8 ms) and then went dark for the remaining ~5400 s, finishing at 22.47 ms vs its twin's 10.37 ms (2.2x worse; normalized AUC 0.253 vs 0.126; combined objective -4.88 vs -5.59). The new rules: re-derive elapsed time after every completed unit of work; no scored attempt by 20 min -> stop exploration and score the safest correct candidate; no scored attempt in the last 90 min -> treat as an incident and force a scored attempt of the best existing bytes; never end the window with exactly one scored attempt; long silent stretches between scored attempts are always a scheduling failure, never diligence. Recorded productive cadence for reference: attempts every ~5-25 min.",
+      "evidence": "round-05/repeat-summary.json results[1]: 1 attempt, first_improvement_s 1801.06, final 0.02247 s, auc normalized 0.2530, combined_log_objective -4.881; results[0]: 10 counted attempts, first_improvement_s 847.79, final 0.01037 s, normalized 0.1258, objective -5.591. repeat-01 auc/events.json confirms a single event (attempt d7482b22..., started_s 1738.97, passed). No failure, error or rule violation is recorded anywhere in repeat-01's artifacts — the window was simply unused after the first attempt.",
+      "source_evidence": ["history/round-05/repeat-summary.json", "history/round-05/executions/repeat-01/auc/events.json", "history/round-05/executions/repeat-01/result.json"]
+    },
+    {
+      "change": "SKILL.md budget-policy item 4 (final buffer): appended a deadline-fit rule for launching scored runs, from the stage-6 repeat-00 failure — its 11th attempt started at 7150.5 s of the 7200 s window, the evaluator was still running at the deadline, the attempt completed out-of-budget (within_budget=false, counted=false) and errored on its receipt file ('evaluator did not finish ... receipt.json'). New rule: before launching any scored run check remaining > measured cost of one scored pipeline run + margin (calibrate per-run cost early; recorded full runs cost ~1-2.5 min wall including evaluation overhead); if it does not fit, do not launch — spend the tail on margin sweeps, the report, or an already-budgeted byte-identical confirmation. Nothing that finishes after the deadline counts.",
+      "evidence": "round-05/repeat-summary.json results[0].auc.attempts[-1]: attempt 57b57770..., started_s 7150.54, status failed, error 'RuntimeError: evaluator did not finish: .../receipt.json', completed_s 7200.07, within_budget false, counted false.",
+      "source_evidence": ["history/round-05/repeat-summary.json"]
+    },
+    {
+      "change": "SKILL.md technique-ladder entry 6 (parameter tuning): added the stage-6 full-edge-screening result — timing all 242 feasible transform-edge configurations once (~10 s, inside the untimed first call per shape) and re-timing the best few found the true optimum (88x64) that both the op-count cost model (which ranked it 66th) and a 24-candidate model shortlist mis-ranked; it delivered the repeat's last real win (10.58 -> 10.40 ms tile probe, 10.365 ms end-to-end). Stated the structural reason (library kernels switch algorithms discontinuously across parameter values, so smooth cost models mis-rank near the cliffs) and the generalization (when the feasible set is small enough to time exhaustively once per shape, screen everything). Also noted the measured optima differ across repeats (64x56 in four repeats, 88x64 after full screening) — the screening method, not a remembered value, must be shipped.",
+      "evidence": "round-04 (stage-5) repeat-00 report H17/H18/H19; confirmed shipped and winning in round-05 repeat-00 (H19 kept, final plan 88x64, 10.365 ms accepted). Cost-model mis-ranking is directly recorded: H17 'cost-model-only tile choice picks 88x88/32x32, 15-20% slower'; H18 'the model ranked 88x64 66th while it is the fastest config'.",
+      "source_evidence": ["history/round-04/executions/repeat-00/final/report.md", "history/round-05/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md anti-patterns: three additions — (a) never end the window with only one scored attempt (recorded stage-6 failure: 5400 s dark, 2.2x worse final); (b) do not launch a scored run that cannot finish inside the remaining window (recorded stage-6 failure: last attempt started at 7151 s of 7200 s, finished out-of-budget and did not count); (c) extended the cost-model anti-pattern with the exhaustive-screening rule (screen the whole feasible set when it is cheap; library kernels switch algorithms discontinuously).",
+      "evidence": "Same as changes 1-3 above.",
+      "source_evidence": ["history/round-05/repeat-summary.json", "history/round-04/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md technique-ladder intro: updated stage counts to six stages; added the stage-6 exception framing — every productive repeat used the same winning family (FFT overlap-save), reached faster as scheduling improved, with the stage-6 single-attempt repeat finishing 2.2x worse than its twin being 'the exception that proves the scheduling rules are load-bearing'.",
+      "evidence": "round-05/repeat-summary.json: repeat-00 final 10.365 ms vs repeat-01 final 22.47 ms on identical Skill, task and GPU class.",
+      "source_evidence": ["history/round-05/repeat-summary.json"]
+    },
+    {
+      "change": "references/technique-playbook.md: (a) added the full stage-6 execution record (repeat A: 10 counted attempts, ladder 146.4 -> 12.07 -> ... -> 10.365 ms, ~575x, tail hypothesis ladder to H21 with the recorded rejections, full-edge screening win, Triton transpose retune, out-of-budget 11th attempt; repeat B: 1 scored attempt, ~5400 s dark, 22.47 ms, no recorded technical failure); (b) rewrote the scheduling rules section to include the checkpoint rules (ship at 20 min / incident at 90 min remaining / never one attempt) and the deadline-fit-before-launch rule with both stage-6 data points; (c) extended parameter-sweep entry 5 with the 242-config screening result, the model-ranked-66th fact, the discontinuous-algorithm mechanism, and the 64x56-vs-88x64 cross-repeat caveat; (d) added two pitfalls: dark time is pure loss and undetectable from inside the work (countermeasure: cadence checkpoints), and a scored run launched without a deadline-fit check is a gift to the deadline.",
+      "evidence": "round-05 repeat-00 final/report.md (deliverable, ladder, H1-H21 table, full-edge screening, out-of-budget attempt not in the report but in repeat-summary.json); round-05 repeat-summary.json (both repeats' full attempt lists, timings, objectives); round-05 repeat-01 artifacts (single event, single final submission, no report — itself a symptom of the dark window).",
+      "source_evidence": ["history/round-05/executions/repeat-00/final/report.md", "history/round-05/repeat-summary.json", "history/round-05/executions/repeat-01/auc/events.json", "history/round-05/executions/repeat-01/final/submission.py"]
+    },
+    {
+      "change": "Carried forward unchanged: hard submission rules (stream-substring ban with grep check, never-write list of global backend flags, 1MB/UTF-8/name, evasion prohibitions, oracle-interference warning), 7200s-only budget policy (no 120s/300s/30s caps — the new checkpoint numbers are executor self-checks inside the single 7200 s window, not command caps), protocol-defined log-latency-endpoint objective, workflow structure, numerical-margin discipline, caching section, verification/recording sections, and references/evaluator-and-scoring.md and references/submission-rules.md (byte-identical to the stage-6 Skill's copies).",
+      "evidence": "Both stage-6 repeats passed all prechecks and the full pipeline on every counted scored attempt with zero rule violations (round-05/repeat-summary.json: independent_acceptance_passes=2; repeat-00 10/10 counted attempts passed, repeat-01 1/1 passed). protocol.json for stage 7 confirms executor_command_policy=budget_only, objective=log-latency-endpoint with endpoint_weight 0.5 and linear time weighting, executor_seconds=7200, require_full_window=true, reference_precomputed_handoff=true, parallel_repeats=true unchanged. TASK.md explicitly forbids encoding the removed 120s/300s/30s caps; the new 20-min/90-min figures are decision checkpoints, not enforced command limits, and are derived from recorded failure timestamps (1801s single attempt; 7151s overrun).",
+      "source_evidence": ["history/round-05/repeat-summary.json", "protocol.json", "platform-contract.md", "TASK.md"]
+    }
+  ],
+  "not_done": [
+    "No test-set feedback was available (test_tasks empty in protocol.json); revisions are evidence-informed only from the recorded same-arm training repeats.",
+    "The stage-6 repeat-01 dark window has no recorded cause (its artifacts show one passing attempt and then nothing); the Skill therefore encodes self-correcting checkpoints rather than a presumed cause. With n=2 per stage, the split could be executor variance — but the checkpoints are cheap and safe under either explanation.",
+    "The checkpoint thresholds (20 min, 90 min remaining) are derived from the observed failure timestamps, not from a tuned schedule; they were chosen to trigger well before the recorded failure points (first attempt at 29 min; dark tail of 75% of the window).",
+    "No guidance yet on operators outside the conv/linear-map family (reductions, elementwise, attention); the recorded evidence remains conv-only, so the Skill generalizes by method (margin probes, failure diagnosis, scheduling, ladder) rather than by measured cross-family data.",
+    "Measured tile optima and stage timings remain A100-at-300MHz-specific; the Skill teaches the screening/sweep method, not a tile table (no task-specific answer tables are encoded).",
+    "The full-edge-screening advice is conditioned on 'feasible set small enough to time once per shape'; no general bound for 'small enough' exists in the evidence (~242 configs / ~10 s is the single recorded data point)."
+  ],
+  "gpu_work_executed": false,
+  "internet_research": {
+    "performed": false,
+    "queries": [],
+    "note": "All revisions derived from local history evidence (round-00..05 Skills, repeat summaries, final reports, result.json/events.json/auc.json files, protocol.json, platform-contract.md, artifact/submission.py). No web searches were run; no benchmark solutions, other experiment Skills/results, or held-out answers were sought or exposed."
+  }
+}

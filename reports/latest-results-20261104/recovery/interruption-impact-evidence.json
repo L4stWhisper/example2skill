@@ -1,0 +1,70 @@
+{
+  "source": {
+    "0": {
+      "events": [
+        {
+          "attempt_id": "11e67a9522894c6b95c68cac10c096c9",
+          "sequence": 0,
+          "started_s": 1468.4757392448373,
+          "submission_sha256": "97cbd829d7c0d40cde31c91fb65c1126808a65865d71f0f52e243dab411e9cc5",
+          "status": "passed",
+          "latency_s": 0.01959299673352923,
+          "completed_s": 1596.152527404949,
+          "within_budget": true
+        },
+        {
+          "attempt_id": "4456da2efcb74ee1b1f4842feb4b365d",
+          "sequence": 1,
+          "started_s": 3489.107061663177,
+          "submission_sha256": "be613aaaf515d346c5d5740eace5c2a9d058f8627722794e662ad8566fca7f9c",
+          "status": "passed",
+          "latency_s": 0.016922623952229817,
+          "completed_s": 3550.9591428758577,
+          "within_budget": true
+        }
+      ],
+      "reference": 5.962383626302083,
+      "receipt_wall_s": 4273.151578910183
+    },
+    "1": {
+      "events": [
+        {
+          "attempt_id": "3de5d7c74aca4e018fc1fa490fdf27fb",
+          "sequence": 0,
+          "started_s": 1539.178441200871,
+          "submission_sha256": "d22c3bc163f18875fb0c3a20113080d296d3aef7467abee9ed9099024eb550c7",
+          "status": "passed",
+          "latency_s": 0.020089173634847003,
+          "completed_s": 1602.2642484619282,
+          "within_budget": true
+        }
+      ],
+      "reference": 5.949039876302083,
+      "receipt_wall_s": 4273.430354531854
+    },
+    "stage4_history": {
+      "has_interruption_marker": true,
+      "archived_attempt_files_copied": 0,
+      "completed_stages": 3
+    }
+  },
+  "comparison": [
+    {
+      "gpu": 0,
+      "interrupted_best_ms": 16.922623952229817,
+      "first_improvement_s": 1596.152527404949,
+      "old_prefix_hold_to_T_J_NOT_observed_final": -5.1946315081026215,
+      "retry_best_ms": 28.36372248331706,
+      "retry_J": -4.157523387417158
+    },
+    {
+      "gpu": 1,
+      "interrupted_best_ms": 20.089173634847004,
+      "first_improvement_s": 1602.2642484619282,
+      "old_prefix_hold_to_T_J_NOT_observed_final": -5.057597692385391,
+      "retry_best_ms": 5949.039876302083,
+      "retry_J": 0.0
+    }
+  ],
+  "extra_interrupted_worker_hours": 2.3740505370672325
+}

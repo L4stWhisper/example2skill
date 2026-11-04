@@ -1,0 +1,46 @@
+{
+  "stage": 2,
+  "stage_context": "Second stage of 8. history/round-00 provides the stage-1 Skill plus two full same-arm executor repeats (conv2d_v2, A100, 7200s windows, all attempts passed). This is a revision of the stage-1 Skill using that execution evidence; no test-set feedback exists.",
+  "changes": [
+    {
+      "change": "Added an early-scoring schedule policy to SKILL.md Budget policy: first scored passing candidate by ~15 minutes, 'never go dark' rule with a continuous elapsed-vs-best-latency check, and explicit statement that linear time weighting makes early banked improvements worth more than identical late ones; plus a ~15 min end buffer rule.",
+      "evidence": "repeat-summary.json shows first_improvement_s of 1791s (repeat-00) and 1603s (repeat-01) out of 7200s — roughly 25 minutes of linearly-weighted window consumed before any improvement in both repeats, purely from reading/probing before the first scored attempt. protocol.json time_weighting=linear. Attempt timestamps in repeat-01 (6 attempts between 1603s and 7065s) show the executors that scored steadily kept improving.",
+      "source_evidence": ["history/round-00/repeat-summary.json first_improvement_s and attempt curves", "protocol.json time_weighting", "history/round-00/executions/*/auc/auc.json"]
+    },
+    {
+      "change": "Added a 'Numerical-margin discipline (the precision trap)' section to SKILL.md: define the margin ratio max|y-ref|/(atol+rtol*|ref|), state that the fp32 reference itself consumes a large fraction of the tolerance budget, that lower-precision variants (TF32/fp16/bf16/complex64) frequently fail for that reason, that higher precision with a lower-operation-count algorithm can be both faster and safer, and that winners must be verified on 20-30 randomized shapes beyond the public grid plus multiple ranked-row seeds. Added a cheap-margin-probe gate to the iterate loop ('kill infeasible families in minutes, not hours').",
+      "evidence": "Both executor reports document the same failure mode: repeat-00 report measures the reference's own error at 0.33-0.65 of tolerance and records TF32 (ratio >1), fp16, complex64 FFT (0.74), fp32 im2col (0.74-0.75) as rejected; the winners used fp64 FFT. repeat-01 report measured margins 0.31-0.38 across 30+ randomized shapes and rejected a complex64 variant at margins up to 3.9 for out-of-tolerance failures on unseen shapes. Both reports note hours-equivalent effort spent on precision variants before pivoting.",
+      "source_evidence": ["history/round-00/executions/repeat-00/final/report.md (tolerance analysis, rejected candidates 2-5)", "history/round-00/executions/repeat-01/final/report.md (margin metric, randomized-shape verification, rejected complex64 variant)"]
+    },
+    {
+      "change": "Enriched the technique ladder in SKILL.md with measured-effect annotations and two new entries: (a) library dispatch flagged as try-FIRST with the recorded order-of-magnitude win (5.9s -> 55ms) while bit-identical; (b) parameter tuning within a chosen family, with the rule that measured sweeps beat cost models by enough to matter (5-10%) and the time-variants-once-per-shape-and-cache pattern; (c) layout/fusion polish (out= GEMM writes into the next stage's buffer) noted as a measured last-5-20% win.",
+      "evidence": "repeat-00 report: cuDNN autotune took 5.96s -> 55.3ms bit-identically, kept as component; tile-size sweep showed cost model picked N=64 but measured optimum N=56 (26.0 vs 28.4 ms); adaptive per-shape timing adopted in the final winner. repeat-01 report: candidate-005 (+GEMM out= into frequency buffer) 27.4 -> 26.7 ms; candidate-006 (power-of-two FFT length, widened tile) 26.7 -> 25.8 ms.",
+      "source_evidence": ["history/round-00/executions/repeat-00/final/report.md progress items 1 and 8", "history/round-00/executions/repeat-01/final/report.md candidate table 001-006"]
+    },
+    {
+      "change": "Added calibration guidance: measure the cost of one full scored pipeline run from the first bench invocation and let it set the iteration cadence; end-of-window rule that an unvalidated improvement must not replace a byte-verified snapshot when a full verification would not fit the remaining time; failed experimental paths should permanently fall back for that shape instead of retrying.",
+      "evidence": "repeat-00 report states a full public pipeline run costs ~130s and that the final mixed-precision improvement was NOT shipped precisely because only ~100s remained and only a complete passing evaluation counts; the byte-verified snapshot was kept. repeat-00/01 winning submissions cache per-shape decisions and fall back permanently after a failed FFT attempt.",
+      "source_evidence": ["history/round-00/executions/repeat-00/final/report.md item 10 and implementation notes", "history/round-00/executions/*/final/submission.py plan/fallback caches"]
+    },
+    {
+      "change": "Added references/technique-playbook.md consolidating the above evidence (execution arcs, scheduling rules, technique ladder with measured numbers, margin discipline, observed pitfalls including the wrong-axis microbenchmark and submission-local backend-flag effects), and added corresponding new anti-patterns to SKILL.md (no long silent gaps, margin-gate precision work, measurement over cost model).",
+      "evidence": "Synthesis of the two final reports and repeat-summary.json; pitfalls are individually cited there (repeat-00 report item 9: a 4.8 ms microbenchmark that contracted the wrong axis; report paragraph on cudnn flags speeding reference re-checks). No example code, shapes-specific answer tables, or submission contents were copied — only measured performance/correctness evidence generalized into guidance.",
+      "source_evidence": ["history/round-00/executions/repeat-00/final/report.md", "history/round-00/executions/repeat-01/final/report.md", "history/round-00/repeat-summary.json"]
+    },
+    {
+      "change": "Carried forward unchanged: hard submission rules (stream-substring ban, 1MB/UTF-8/name, evasion prohibitions), 7200s-only budget policy (explicitly no 120s/300s/30s caps, per TASK.md), protocol-defined log-latency-endpoint objective, evaluator/scoring reference, and submission-rules reference.",
+      "evidence": "These were validated by stage-1 execution: all 9 attempts across both repeats passed precheck and scoring with zero rule violations; protocol.json confirms executor_command_policy=budget_only and objective=log-latency-endpoint remain unchanged for stage 2.",
+      "source_evidence": ["history/round-00/repeat-summary.json (all attempts status=passed)", "protocol.json", "platform-contract.md"]
+    }
+  ],
+  "not_done": [
+    "No test-set feedback was available (test_tasks empty in protocol.json); revisions are evidence-informed only from the two stage-1 training repeats.",
+    "Cannot yet distinguish executor variance from Skill effect with n=2 repeats; stage-2 executions will add evidence."
+  ],
+  "gpu_work_executed": false,
+  "internet_research": {
+    "performed": false,
+    "queries": [],
+    "note": "All revisions derived from local history evidence (round-00 Skill, repeat-summary, both final reports, attempt records, protocol.json). No web searches were run; no benchmark solutions or held-out answers were sought or exposed."
+  }
+}

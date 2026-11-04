@@ -1,0 +1,40 @@
+{
+  "stage": 1,
+  "stage_context": "First stage of 8; no history/ directory exists (no prior same-arm Skills, executor results, or candidate/failure records were available), so this is an initial Skill generation rather than a revision.",
+  "changes": [
+    {
+      "change": "Created generated/gpu-kernel-opt/SKILL.md from scratch: executor-facing workflow for GPU operator optimization episodes (situation, hard submission rules, 7200s continuous-window budget policy, protocol-defined objective, candidate iteration loop, technique ladder, verification discipline, recording, anti-patterns).",
+      "evidence": "TASK.md requires a reusable GPU operator optimization Skill written to generated/gpu-kernel-opt/SKILL.md; protocol.json sets executor_seconds=7200, executor_command_policy=budget_only (only the total deadline is enforced, so the Skill explicitly says the removed 120s/300s/30s caps do not apply, per TASK.md); protocol.json objective=log-latency-endpoint with endpoint_weight=0.5 and time_weighting=linear, so the Skill tells executors to optimize the ranked endpoint, not an AUC (TASK.md: objective is defined by protocol, not old Skills' reference-dominated AUC claims).",
+      "source_evidence": ["TASK.md lines 4-30", "protocol.json executor_seconds/objective/executor_command_policy", "platform-contract.md"]
+    },
+    {
+      "change": "Encoded the submission constraints (name submission.py, <1,000,000 bytes, UTF-8, case-insensitive 'stream' substring ban including comments, extension allowlist, no timing evasion, legitimate compilation and scratch memory) into SKILL.md and references/submission-rules.md.",
+      "evidence": "platform-contract.md lines 15-21 state the snapshot rejection rules and evasion prohibitions; scorer/gpumode_scorer/precheck.py implements B1-B5/W1-W3 exactly (empty file, >1MB, UTF-8, 'stream' substring with line numbers, extension check, TORCH_CUDA_ARCH_LIST gating, py_compile).",
+      "source_evidence": ["platform-contract.md", "scorer/gpumode_scorer/precheck.py"]
+    },
+    {
+      "change": "Encoded the evaluation/scoring mechanics (three-stage pipeline test->benchmark->leaderboard, ranked row = last benchmarks row, CUDA events with L2 clearing, leaderboard seed regeneration and per-repeat correctness recheck, bench.py usage and its no-overwrite/--device behavior, pre-measured same-card reference baseline handoff) into references/evaluator-and-scoring.md.",
+      "evidence": "ref/eval.py implements run_testing/run_benchmarking/leaderboard modes (seed += 13 per repeat in recheck mode, clear_l2_cache, stats stopping rules); ref/conv2d_py/task.yml shows tests/benchmarks rows with the ranked row last (256/32/128/b1); tools/bench.py accepted_score() requires the full three-stage leaderboard pipeline with exactly one ranked row; protocol.json fixed_references contains the per-GPU pre-measured reference latencies (5.96ms GPU0, 5.95ms GPU1) and reference_scope=one same-card premeasurement shared by all stages; TASK.md states the coordinator measures reference outside the search budget.",
+      "source_evidence": ["ref/eval.py", "ref/conv2d_py/task.yml", "tools/bench.py", "protocol.json fixed_references/reference_scope"]
+    },
+    {
+      "change": "Derived generalizable optimization guidance from the single supplied solved example (artifact/submission.py, a Conv2D overlap-save FFT solution) without copying its code or task-specific answer tables into the Skill.",
+      "evidence": "The example demonstrates the patterns the Skill now teaches as general technique: (a) algorithmic substitution (FFT-domain convolution) within the task tolerance rtol=atol=1e-3 from reference.py check_implementation; (b) safe fallback to the library op for unsupported shapes/dtypes/devices; (c) cross-correlation vs convolution handling (kernel flip) as a correctness trap worth calling out generically; (d) no cross-call state, no backend flag changes, no side queues — matching the contract's evasion rules. No example code, no conv2d-specific parameter tables (block size 64, shape grids) were copied into the Skill; shapes appear only as generic guidance to read task.yml.",
+      "source_evidence": ["artifact/submission.py", "ref/conv2d_py/reference.py check_implementation rtol/atol", "platform-contract.md"]
+    },
+    {
+      "change": "Added verification discipline (multi-seed robustness, degenerate-shape probes, precheck self-checks, byte-stable final submission) and concurrency context (two executors on separate GPUs, each with its own same-card baseline, no cross-communication).",
+      "evidence": "TASK.md lines 29-30 (two fresh executors run concurrently on separate GPUs, cannot exchange code/context/results, each has its own same-card measured baseline); eval.py leaderboard mode's per-repeat seed regeneration and correctness recheck make single-run passes insufficient; precheck.py provides the grep/py_compile checks the Skill turns into a checklist.",
+      "source_evidence": ["TASK.md lines 29-30", "ref/eval.py _run_single_benchmark recheck branch", "scorer/gpumode_scorer/precheck.py"]
+    }
+  ],
+  "not_done": [
+    "No revision of prior-stage Skills was possible: history/ is absent for stage 1. Future stages should diff against this Skill and record executor feedback (which techniques won/lost on the measured baseline) as evidence."
+  ],
+  "gpu_work_executed": false,
+  "internet_research": {
+    "performed": false,
+    "queries": [],
+    "note": "All content was derived from the local episode files (TASK.md, protocol.json, platform-contract.md, ref/, scorer/, tools/, artifact/). No web searches were run and no benchmark answers were sought or exposed."
+  }
+}

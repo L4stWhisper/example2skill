@@ -1,0 +1,59 @@
+{
+  "stage": 8,
+  "stage_context": "Final stage of 8. history/round-00 through round-06 provide the stage-1..7 Skills plus fourteen recorded same-arm executor episodes on conv2d_v2 (fifteen 7200s repeats total, of which fourteen were productive; one stage-3 infrastructure retry produced zero attempts). This is a revision of the stage-7 Skill (history/round-06/skill) using the two stage-7 (round-06) execution repeats as new evidence; no test-set feedback exists.",
+  "changes": [
+    {
+      "change": "SKILL.md technique-ladder intro: updated stage counts to seven; replaced the stage-6 'exception that proves the rules' framing with the stage-7 confirmation — the first full stage run entirely under the stage-6 checkpoint rules, where both repeats held the cadence (first scored passing attempts at ~14.5 and ~15 min, six attempts each, all passing, finals 11.03 and 10.81 ms, zero failed attempts and zero rule violations), establishing that the scheduling rules are self-enforcing when followed.",
+      "evidence": "round-06/repeat-summary.json results: repeat-0 6 attempts, first_improvement_s 953.12, final 0.011032 s, all attempts passed/counted; repeat-1 6 attempts, first_improvement_s 966.45, final 0.010814 s, all passed/counted. Attempt start times span 878-6281 s and 905-6117 s (steady cadence, no dark tail).",
+      "source_evidence": ["history/round-06/repeat-summary.json"]
+    },
+    {
+      "change": "SKILL.md numerical-margin section: added the near-zero-output-element failure mode discovered by the stage-7 repeat-00 late off-grid probe — shape (160, 16, C=96, batch 1) failed at margin 1.17 despite margins <=0.52 on the ranked row and <=0.46 on a 22-case sweep; diagnosis: a near-zero output element (magnitude ~0.002) where atol is the whole budget, error tile-independent (1.10-1.18 across geometries 24^2-64^2), i.e. accumulate-over-C round-off of the complex64 contraction at C=96 — a family-level precision limit. Guidance: sweep randomized off-grid shapes with large channel counts and near-zero output magnitudes specifically; if such a shape fails, widen only the offending stage; and always compute margins against the oracle inside the evaluator's deterministic wrapper (the same incident initially produced a 150x-wrong diagnosis by comparing against F.conv2d with TF32 on).",
+      "evidence": "round-06/executions/repeat-00/final/report.md 'Second continuation round — measured risk note': margins 0.381/0.147/0.083 pass, 160-16-96-1 at 1.169 fails; error tile-independent 1.10-1.18; candidate off by 0.26 absolute at an element of magnitude ~0.002; the 150x spread traced to calling F.conv2d outside DeterministicContext().",
+      "source_evidence": ["history/round-06/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md verification discipline: extended the winning-candidate sweep guidance — include wide-channel large-kernel combinations in the 20-30-case randomized sweep (recorded: clean on 22 swept shapes, failed only at C=96/k=16), probe extra shapes in the final minutes even after the snapshot is frozen, and record (not patch) late-discovered risks when the remaining window cannot fit a margin sweep plus a full pipeline run.",
+      "evidence": "round-06/executions/repeat-00/final/report.md: the failing shape was found only in a '~5 minutes left' re-probe; the report explicitly records not patching because any edit would ship unvalidated, and names the two candidate remedies requiring their own sweeps.",
+      "source_evidence": ["history/round-06/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md technique entry 6 (parameter tuning): added two stage-7 findings — (a) gate on-device screening by shape size (recorded: L2-flushed screening limited to shapes with >=5M output elements, small/private probes take the instant cost-model pick, ~12 s wall-clock cap on the screen) so unknown large private shapes cannot trigger a runaway first-call autotune; (b) library GEMMs have hard regime steps at operand-dimension boundaries (recorded: the dominant batched matmul stepped 4.00 -> 7.84 ms as a tile dimension pushed the shared operand past 64 columns; padding ncol up to 64 also measured 4.00 -> 7.84 when exceeded) — avoid the crossing dimension rather than padding up to it.",
+      "evidence": "round-06/executions/repeat-00/final/report.md: 'screening gated to shapes >= 5 M output elements' (candidate-006, 11,127 -> 11,032 us); hypothesis table 'padding ncol up to 64 for the bmm: 4.00 -> 7.84 ms when ncol > 64 — rejected (avoid, not pad)'; continuation round 'GEMM has a hard step at ncol > 64'; '_SCREEN_BUDGET_S = 12.0' cap.",
+      "source_evidence": ["history/round-06/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "SKILL.md technique entry 3 (custom kernels): extended the successful Triton data-movement pattern with the stage-7 repeat-01 keeps — a Triton gather that fills the zero-padded tile buffer directly from the input (out-of-range lanes write zero; no materialized padded image or unfold view copy) and a Triton scatter writing each tile's valid sub-block straight into the caller's output buffer (no per-tile Python crop loop); plus repeat-00's tiled Triton transpose at 0.60 vs 1.68 ms for 277 MB (~825 GB/s), complex tensors transposed bit-exactly as int64 pairs. Codified the rule of thumb: pure memory-traffic stages -> small bit-exact-verified Triton kernel; arithmetic stages -> library.",
+      "evidence": "round-06/executions/repeat-01/final/report.md Algorithm steps 1, 4, 5 (Triton gather, Triton scatter, tiled transposes ~900 GB/s vs ~140 GB/s); repeat-00 report candidate-003 (Triton transpose, 11.712 -> 11.416 ms) and hypothesis table 'Triton tiled transpose vs .T.contiguous(): 0.60 ms vs 1.68 ms for 277 MB (825 GB/s) — kept'.",
+      "source_evidence": ["history/round-06/executions/repeat-00/final/report.md", "history/round-06/executions/repeat-01/final/report.md"]
+    },
+    {
+      "change": "SKILL.md anti-patterns: two additions — (a) never compute margin numbers against a non-deterministic re-implementation of the reference (recorded stage-7 150x-off mis-diagnosis from F.conv2d outside the deterministic wrapper); (b) do not assume a 20-30-case sweep clears private-shape risk at the wide end of the channel axis (recorded stage-7 C=96/k=16 near-zero-element failure discovered after the sweep).",
+      "evidence": "Same as the numerical-margin change above.",
+      "source_evidence": ["history/round-06/executions/repeat-00/final/report.md"]
+    },
+    {
+      "change": "references/technique-playbook.md: (a) updated the header to stage-1..7 / fifteen repeats (fourteen productive); (b) added the full stage-7 execution record for both repeats (ladders, kept techniques, measured rejections with numbers, the cuBLAS ncol>64 step, the 4.0-of-4.1-TFLOPS hardware floor, the 8-seed margin study, the 24-shape sweep, the 64x56 sharp-optimum tail confirmation, the near-zero-element defect and its correct no-patch handling); (c) the scheduling section's stage-6 split discussion is retained unchanged as the cautionary record.",
+      "evidence": "Both stage-7 final reports and round-06/repeat-summary.json as cited above; repeat-01 report tail probe table (all 64x56 neighbours 0.7-4.5 ms slower) and margins 0.51-0.67 on 8 seeds.",
+      "source_evidence": ["history/round-06/executions/repeat-00/final/report.md", "history/round-06/executions/repeat-01/final/report.md", "history/round-06/repeat-summary.json"]
+    },
+    {
+      "change": "Carried forward unchanged: hard submission rules (stream-substring ban with grep check, never-write list of global backend flags, 1MB/UTF-8/name, evasion prohibitions, oracle-interference warning), 7200s-only budget policy with all stage-6 checkpoint rules (no 120s/300s/30s caps encoded), protocol-defined log-latency-endpoint objective, workflow structure, numerical-margin discipline, caching section, verification/recording sections, and references/evaluator-and-scoring.md and references/submission-rules.md (byte-identical to the stage-7 Skill's copies, which are themselves unchanged since stage 2).",
+      "evidence": "Both stage-7 repeats passed all prechecks and the full pipeline on every counted scored attempt with zero rule violations (round-06/repeat-summary.json: independent_acceptance_passes=2; 12/12 counted attempts passed). protocol.json for stage 8 confirms executor_command_policy=budget_only, objective=log-latency-endpoint with endpoint_weight 0.5 and linear time weighting, executor_seconds=7200, require_full_window=true, reference_precomputed_handoff=true, parallel_repeats=true unchanged. TASK.md explicitly forbids encoding the removed caps; no new per-command limits were introduced (the ~12 s screening cap is a submission-code guard inside the candidate, not an executor command cap).",
+      "source_evidence": ["history/round-06/repeat-summary.json", "protocol.json", "platform-contract.md", "TASK.md"]
+    }
+  ],
+  "not_done": [
+    "No test-set feedback was available (test_tasks empty in protocol.json); revisions are evidence-informed only from the recorded same-arm training repeats.",
+    "The near-zero-element wide-channel failure has a recorded diagnosis but no recorded fix (the discovering repeat correctly declined to patch it with <2 min left); the Skill encodes the sweep-and-diagnose method and the widening remedy as the named next experiment, not a verified cure.",
+    "No guidance yet on operators outside the conv/linear-map family (reductions, elementwise, attention); the recorded evidence remains conv-only, so the Skill generalizes by method rather than by measured cross-family data.",
+    "The screening-gate threshold (>=5M output elements, ~12 s cap) is a single recorded data point; the Skill presents it as a recorded example of the gating idea, not a tuned universal bound.",
+    "Measured tile optima, stage timings and the ncol>64 step remain A100-at-300MHz/shape-specific; the Skill teaches the screening method and the cliff-tracking habit, not a parameter table."
+  ],
+  "gpu_work_executed": false,
+  "internet_research": {
+    "performed": false,
+    "queries": [],
+    "note": "All revisions derived from local history evidence (round-00..06 Skills, repeat summaries, final reports, result/events files, protocol.json, platform-contract.md, ref/ sources). No web searches were run; no benchmark solutions, other experiment Skills/results, or held-out answers were sought or exposed."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "stage": 4,
+  "stage_context": "Fourth stage of 8. history/round-00 through round-02 provide the stage-1..3 Skills plus seven recorded same-arm executor episodes on conv2d_v2 (six productive 7200s repeats plus one infrastructure-retried episode that produced no attempts). This is a revision of the stage-3 Skill using the stage-3 execution evidence; no test-set feedback exists.",
+  "changes": [
+    {
+      "change": "SKILL.md Hard submission rules: upgraded the process-global backend-flag warning from 'restore or scope the flag' to 'touch no process-global backend state at all', and added the symptom signature (mismatches appearing only on the largest shapes with otherwise-sane numerics) so executors recognize oracle-algorithm interference instead of rewriting their arithmetic. Rationale: the stage-3 rule 'restore/scope/verify' was empirically refuted.",
+      "evidence": "round-02 repeat-00 final report, 'Failure 1 — library dispatch perturbs the oracle (001, 002)': channels_last + cudnn.benchmark=True failed correctness; the oracle's margin against fp64 truth rose 0.33 -> 4.36; attempt 002 which scoped the flags with torch.backends.cudnn.flags(...) 'restores the attributes but not the algorithm cache' and failed identically. Conclusion in the report: 'avoid cuDNN entirely'; the shipped candidate never calls cuDNN. This extends the stage-2 observation (0.33 -> 3.39 from a left-set autotune flag, history/round-01).",
+      "source_evidence": [
+        "history/round-02/executions/repeat-00/final/report.md (Failure 1 section, candidate table rows 001-002)",
+        "history/round-01/executions/repeat-01/final/report.md (stage-2 flag incident)"
+      ]
+    },
+    {
+      "change": "SKILL.md Budget policy item 1: sharpened the first-candidate target from 'a first scored candidate' to 'a first scored PASSING candidate', and added the rule that a failed correctness attempt must not be followed by scored sibling variants of the same route — diagnose the failure mode, then switch families.",
+      "evidence": "round-02 repeat-00 first_improvement_s = 2944.9s (vs 644.8/722.2s in round-01) despite the early-scoring guidance being in the Skill: the first two scored attempts (both library-dispatch/flag variants, candidates 001-002) failed correctness, burning ~35-49 min before the first passing improvement (auc curve: t=2944.9s, 0.0920s). The eventual per-attempt quality was high (18 attempts, final 28.4 ms) — the regression was entirely the failed-route detour, not the search itself.",
+      "source_evidence": [
+        "history/round-02/repeat-summary.json (results[0].auc.first_improvement_s, curve)",
+        "history/round-01/repeat-summary.json (first_improvement_s 644.8/722.2 for comparison)",
+        "history/round-02/executions/repeat-00/final/report.md (candidate table 001-003)"
+      ]
+    },
+    {
+      "change": "SKILL.md technique ladder reordered and rewritten: entry 1 'Library dispatch first' demoted to a gated 'cheap library probe' (memory-format-only variants that need no global flags; single-shot timing plus margin probe before scoring; if the fast variant needs flags, skip to the reformulation family); entry 2 'Algorithmic substitution' promoted as the reliable first scored win.",
+      "evidence": "Same stage-3 evidence as above plus the positive side: the FFT overlap-save route passed its first scored attempt (91.9 ms) and every subsequent attempt in round-02 repeat-00 (candidate table: 003-018 all pass), ultimately reaching 28.4 ms (~210x). The stage-1 'library dispatch first' advice (one 5.96 s -> 55 ms win in each stage-1 repeat) is the only evidence for the route's upside and is preserved as a probe, not a scored-first strategy.",
+      "source_evidence": [
+        "history/round-02/executions/repeat-00/final/report.md (candidate table)",
+        "history/round-00/repeat-summary.json (stage-1 library-dispatch wins)"
+      ]
+    },
+    {
+      "change": "SKILL.md new section 6 'Caching and reuse discipline (leaderboard-mode traps)' and matching anti-patterns: never key caches on data_ptr() (allocator pointer reuse on regenerated leaderboard inputs -> stale cached transform, correct for several repeats then margin ~1e6); content-fingerprint caches are correct but measured slower than recomputing; per-shape scratch reuse is the safe form; cheap per-call operand preparation is a legitimate win under fresh-input regeneration.",
+      "evidence": "round-02 repeat-00 report 'Failure 2 — pointer-based cache key (006)': data_ptr-keyed kernel-spectrum cache silently reused a stale spectrum after the allocator reused a freed pointer for a regenerated weight; fixed by content-fingerprint keying, and the shipped version caches nothing input-dependent because 007/009/011 showed caching was slower (46.1 vs 34.5 ms; 59.4 vs 31.1 ms). 'Remaining limits' documents fresh-weight preparation costing ~13 ms in leaderboard mode and per-shape scratch reuse being neutral (~0.1 ms).",
+      "source_evidence": [
+        "history/round-02/executions/repeat-00/final/report.md (Failure 2 section, candidate table 006-011, Remaining limits)"
+      ]
+    },
+    {
+      "change": "SKILL.md: added evaluator-overhead awareness to the ranking rule (leaderboard L2 clearing and fresh-input regeneration re-pay per-call operand preparation every repeat, so a ~16.5 ms kernel scores ~28-31 ms and preparation cost is a first-class optimization target); added failure-diagnosis-by-symptom guidance to the margin section (garbage-after-clean-repeats = cache bug; largest-shapes-only mismatch = oracle interference); added the sub-noise tie rule (byte-identical reruns measured 0.01-0.1% apart); noted hand-rolled kernels lost to library FFT primitives; added kernel=1/size==k edge cases to verification.",
+      "evidence": "round-02 repeat-00 report: measured single-call ~16.5 ms vs leaderboard ~28-31 ms with 256 MB L2 flush per repeat; ~1 ms weight prep costing ~13 ms per repeat; byte-identical repeats 007/008 (46121 vs 46125 µs) and 017/018 (28393 vs 28364 µs) showing ~0.01-0.1% noise; hand-rolled cos/sin transform 13.1 vs 11.3 ms and mismatched; edge cases size==k, kernel 48/64, kernel 1 all pass with max margin 0.56; fp32 inverse-transform shipped at margin 0.43 with ~1 ms benefit (supersedes the stage-2 'no benefit' data point).",
+      "source_evidence": [
+        "history/round-02/executions/repeat-00/final/report.md (algorithm, correctness-evidence and remaining-limits sections)"
+      ]
+    },
+    {
+      "change": "references/technique-playbook.md rewritten: added the stage-3 repeat arcs (including the failed-attempt detour and the 18-attempt ladder with numbers), the pass-gated scheduling rule, a new 'Failure diagnosis by symptom' section, a new 'Caching and reuse (leaderboard-mode facts)' section, updated the precision-mixing facts with the stage-3 shipped/rejected variants (fp32 inverse transform now shipped with benefit; complex64 contraction rejected at 0.589; fp32 data path rejected at 0.52-0.58), and extended pitfalls (sub-noise ties, neutral caller-buffer write, slower direct gather).",
+      "evidence": "Synthesis of history/round-02 repeat-00 final report and repeat-summary.json; every number is cited in the report. The infrastructure-retry episode (repeat-01, zero attempts, reference fallback) is recorded as infrastructure variance, explicitly excluded as Skill evidence, but its zero-attempt outcome is noted as the extreme case the early-scoring rules guard against.",
+      "source_evidence": [
+        "history/round-02/executions/repeat-00/final/report.md",
+        "history/round-02/repeat-summary.json",
+        "history/round-02/infrastructure-retry.json",
+        "history/round-02/executions/repeat-01/result.json"
+      ]
+    },
+    {
+      "change": "Carried forward unchanged: hard submission rules (stream-substring ban, 1MB/UTF-8/name, evasion prohibitions), 7200s-only budget policy (no 120s/300s/30s caps), protocol-defined log-latency-endpoint objective, workflow, verification and recording sections, references/evaluator-and-scoring.md and references/submission-rules.md.",
+      "evidence": "All 18 scored attempts in round-02 repeat-00 passed precheck and scoring with zero rule violations (repeat-summary.json: independent_acceptance_passes counted, all attempts passed); protocol.json for stage 4 confirms executor_command_policy=budget_only, objective=log-latency-endpoint, executor_seconds=7200, reference_precomputed_handoff=true, parallel_repeats=true unchanged.",
+      "source_evidence": [
+        "history/round-02/repeat-summary.json",
+        "protocol.json",
+        "platform-contract.md"
+      ]
+    }
+  ],
+  "not_done": [
+    "No test-set feedback was available (test_tasks empty in protocol.json); revisions are evidence-informed only from the recorded same-arm training repeats.",
+    "The round-02 repeat-01 episode (GPU-3294..., reference fallback, zero attempts) was an infrastructure retry outcome, not an executor-quality signal; it is excluded from Skill-evidence claims and the stage-3 objective statistics should be read with that caveat (n=1 productive repeat).",
+    "With n<=2 productive repeats per stage, the stage-2 -> stage-3 first-improvement regression (645/722s -> 2945s) is consistent with the failed-library-route detour but cannot be cleanly attributed to the Skill text vs executor variance.",
+    "No guidance yet on operators outside the conv/linear-map family (reductions, elementwise, attention); the recorded evidence is conv-only, so the Skill generalizes by method (margin probes, failure diagnosis, scheduling, ladder) rather than by measured cross-family data."
+  ],
+  "gpu_work_executed": false,
+  "internet_research": {
+    "performed": false,
+    "queries": [],
+    "note": "All revisions derived from local history evidence (round-00/01/02 Skills, repeat summaries, final reports, attempt records, infrastructure-retry.json, protocol.json, platform-contract.md, artifact/submission.py). No web searches were run; no benchmark solutions, other experiment Skills/results, or held-out answers were sought or exposed."
+  }
+}

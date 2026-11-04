@@ -1,0 +1,104 @@
+{
+  "stage": 5,
+  "stage_context": "Fifth stage of 8. history/round-00 through round-03 provide the stage-1..4 Skills plus nine recorded same-arm executor episodes on conv2d_v2 (eight productive 7200s repeats plus one infrastructure-retried stage-3 episode with zero attempts). This is a revision of the stage-4 Skill using the two stage-4 execution repeats as new evidence; no test-set feedback exists.",
+  "changes": [
+    {
+      "change": "SKILL.md Situation section: added the concurrent-executor fact — two executors run on separate GPUs, cannot exchange code/context/results, and each has its own same-card baseline; do not assume another run's measurements apply. Matching anti-pattern added ('do not assume ... other GPUs' baselines matter').",
+      "evidence": "protocol.json (this stage): parallel_repeats=true, gpu_devices lists two distinct UUIDs, reference_scope='one same-card premeasurement per GPU, shared by all stages', fixed_references give per-GPU baselines 5.9624 s (GPU0) and 5.9490 s (GPU1). TASK.md lines 28-30 state the two fresh executors run concurrently on separate GPUs and cannot exchange code, context or results.",
+      "source_evidence": ["protocol.json", "TASK.md", "platform-contract.md"]
+    },
+    {
+      "change": "SKILL.md Budget policy: added item 4 'Use the tail of the window deliberately' — recorded winners spent the last ~1-3 hours on cheap measured micro-probes that were almost all rejected as noise/regressions, confirming the shipped design was at its floor; keep the snapshot byte-stable whenever no probe beats it. Also refreshed the first-passing-candidate timings in item 1 with the stage-4 outcomes (645/722/764/1046 s vs the 2945 s failure case).",
+      "evidence": "round-03 repeat-00 report 'Round-3..6 probes' and 'Extension round / Final micro-test / Closing micro-test' sections: per-shape scratch reuse 15 217 vs 15 219 µs (neutral, not shipped), out= contraction 4474 vs 4471 µs (noise), complex64 split contraction 5751 vs 4475 µs (worse), separable kernel FFT 3404 vs 2516 µs (worse), tile padding 15 998 vs 15 214 µs end-to-end (worse), finer tile grid all worse than 64x56 at 15.2 ms; repeat-01 extension rounds list ~10 further measured-and-rejected variants while keeping the 13.30 ms snapshot byte-identical. repeat-summary.json first_improvement_s: 764.3 and 1046.2 (stage 4) vs 644.8/722.2 (stage 2) and 2944.9 (stage 3).",
+      "source_evidence": [
+        "history/round-03/executions/repeat-00/final/report.md",
+        "history/round-03/executions/repeat-01/final/report.md",
+        "history/round-03/repeat-summary.json",
+        "history/round-01/repeat-summary.json",
+        "history/round-02/repeat-summary.json"
+      ]
+    },
+    {
+      "change": "SKILL.md workflow step 1: added 'Where the reference's own cost comes from' — the recorded reference's 5.95 s was a deterministic-mode wrapper (~55x penalty over the fast library mode of the same op), not algorithmic work; diagnosing this tells the executor the reformulation family pays off enormously. Technique-ladder entry 2 and the playbook carry the same fact plus the instruction to aim the first reformulation candidate at ~5-10x rather than the final answer (recorded first candidates 78.7/181.3 ms banked the bulk of the objective).",
+      "evidence": "round-03 repeat-00 report Algorithm section: 'plain TF32 conv2d is 106 ms, deterministic is 5.9 s — a ~55x penalty, not an algorithmic cost'; first candidates 78.67 ms (repeat-00) and 181.27 ms (repeat-01) vs 5.95 s reference, both passing and both ~32-75x.",
+      "source_evidence": [
+        "history/round-03/executions/repeat-00/final/report.md",
+        "history/round-03/executions/repeat-01/final/report.md"
+      ]
+    },
+    {
+      "change": "SKILL.md workflow step 3.1: extended the fallback guidance to include explicit dispatch guards (kernel-size bounds, scratch-size caps, dtype/device/contiguity checks) so pathological private shapes degrade safely instead of allocating unbounded memory — both stage-4 winners shipped guarded dispatch with an exact fp64 F.conv2d fallback (verified at margin 0.005).",
+      "evidence": "round-03 repeat-00 report: 'guarded dispatch (kernel ≤ 64, bounded scratch) + contiguity guards' (candidate 009) and 'Fallback path (non-CUDA, non-fp32, channels_last, non-square kernel, k > 64, oversized scratch) verified: exact fp64 result, margin 0.005'; repeat-01 report: 'Any exception falls back to F.conv2d (the starter code)'.",
+      "source_evidence": [
+        "history/round-03/executions/repeat-00/final/report.md",
+        "history/round-03/executions/repeat-01/final/report.md"
+      ]
+    },
+    {
+      "change": "SKILL.md technique ladder: entry 4 gained the single-copy_ packing win (filling preallocated wider-precision operand buffers with one copy_ each instead of .to() casts that add a separate contiguous temp, 17.10 -> 16.01 ms); entry 5 gained the hardware-floor fact (dominant complex GEMM at ~3.8 TFLOPS vs ~4.07 TFLOPS measured peak — once at peak, only precision or op-count changes help); entry 6 expanded the autotune pattern (cost-model-ranked ~24-candidate shortlist timed once, best few retimed, winner cached in a shape-keyed plan dict, ~1.5 s once).",
+      "evidence": "round-03 repeat-01 report candidate table 005->006 (17.22 -> 16.13 ms, 'single-pass copy_ into preallocated complex128 packs') and stage budget; repeat-00 report 'Remaining limits': 'Complex fp32 GEMM is the hard floor: 15.3 GFLOP at ~3.8 TFLOPS (A100 fp32 complex peak measured at 4.07 TFLOPS)'; repeat-01 report algorithm section: 'cost model ranks the 13x13 feasible set, the top 24 are timed once on the first call, and the best 4 are retimed twice ... (~1.5 s on the ranked row)'.",
+      "source_evidence": [
+        "history/round-03/executions/repeat-00/final/report.md",
+        "history/round-03/executions/repeat-01/final/report.md"
+      ]
+    },
+    {
+      "change": "SKILL.md numerical-margin section: updated the precision-trap facts with stage-4 data — TF32 margin ~343x tolerance (in addition to the stage-3 ~460x); complex64 contraction rejected at 0.55-0.68 with only ~1.5 ms benefit; fp16 hi/lo splits and a 24-GEMM fp16-split complex emulation measured slower than the fp64 GEMM they replaced; an all-fp32 pipeline shipped in one repeat at margins 0.30-0.38 (at the reference's own floor) after a 60+ shape sweep, while the other repeat kept complex128 contraction at 0.42-0.52 — the lesson is the measured-headroom rule, not a fixed precision choice. Added the 're-verify correctness after every reformulation' bullet (wrong-axis contraction, quarter-spectrum trap). Added a second recorded off-grid reference-out-of-tolerance data point (reference 1.28 vs candidate 0.16).",
+      "evidence": "round-03 repeat-00 report: 'TF32 ... margin on the ranked row jumps to ~343x tolerance'; 'bf16x2/bf16x3 splits cost more than the fp32 GEMM they replace'; margins 0.30-0.38 vs reference floor 0.33 over 60+ randomized pairs; 4 seeds margin 0.30-0.38; fallback margin 0.005. repeat-01 report: complex64 contraction rejected at leaderboard-seed margins 0.51-0.63 / 0.55-0.68 for ~1.5 ms; '24-GEMM fp16-split complex emulation (11.3 ms vs 6.6 ms)'; off-grid case reference margin 1.28 vs candidate 0.16; margins 0.42-0.52 and 0.424-0.520 across leaderboard seeds.",
+      "source_evidence": [
+        "history/round-03/executions/repeat-00/final/report.md",
+        "history/round-03/executions/repeat-01/final/report.md"
+      ]
+    },
+    {
+      "change": "SKILL.md caching section: updated the fresh-weight-preparation facts (per-call weight transform measured 2.5-4.2 ms single-shot and drove the tile-geometry choice — a smaller column tile won because it shrinks the per-call weight transform); noted a content-keyed cache would always miss under fresh-weight regeneration anyway; per-shape scratch reuse measured exactly neutral in stage 4 (15 217 vs 15 219 µs) and was correctly NOT shipped — persistent GPU state with zero gain is pure downside. Added the transform-on-native-support trick (identical spectrum, ~2x less traffic). Added the matching anti-patterns ('do not ship persistent GPU state that measured neutral'; 'do not polish a numerically-wrong-but-fast formulation').",
+      "evidence": "round-03 repeat-00 report Remaining limits: 'kernel spectrum ... cannot be cached: leaderboard mode regenerates weights every timed repeat, so a content-keyed cache would always miss'; repeat-01 report: 'Weight-spectrum caching was deliberately not used'; scratch A/B 15 217 vs 15 219 µs and 15 268 vs 15 263 µs 'neutral within noise, so it was not shipped'; 'The kernel is ... transformed with rfft2(..., s=(Th,Tw)) directly on the KxKh support — mathematically identical to zero-padding to Th x Tw, but 2x less traffic'; stage budgets show weight-spectrum prep 2.5 ms (repeat-01) and 4.2 ms (repeat-00) with the 56-wide tile chosen accordingly.",
+      "source_evidence": [
+        "history/round-03/executions/repeat-00/final/report.md",
+        "history/round-03/executions/repeat-01/final/report.md"
+      ]
+    },
+    {
+      "change": "SKILL.md verification and recording sections: added the byte-identical resubmission confirmation pattern (15.314/15.328 ms, 0.09% apart, establishes the noise floor) and the card-condition caveat (recorded GPUs power/thermal-capped at 300 MHz, absolute times ~4-5x worse than a normal card; the ratio to the same-card baseline is what is scored).",
+      "evidence": "round-03 repeat-01 report: 'confirmed twice (candidate-007 = 15.314 ms, candidate-008 = 15.328 ms, same bytes)' and Remaining limits: 'The GPU in this container is clocked at 300 MHz (power/thermal cap), so absolute times are ~4-5x worse ...; the ratio to the reference ... is what is scored'; protocol.json hardware_qualification/planned_sm_clock_mhz=300.",
+      "source_evidence": [
+        "history/round-03/executions/repeat-01/final/report.md",
+        "protocol.json"
+      ]
+    },
+    {
+      "change": "references/technique-playbook.md rewritten: added the full stage-4 repeat arcs (both all-passing ladders with numbers and first-improvement times; tail micro-probe inventories), updated the scheduling section with the stage-4 outcome (764/1046 s, zero failed attempts — pass gate held), added the reference-cost-diagnosis and hardware-floor facts, expanded the precision-mixing section with the all-fp32 vs complex128 contrast and the new rejected variants (fp16 hi/lo, 24-GEMM emulation, quarter-spectrum trap), added the stage-4 neutral/negative layout measurements, and added the card-condition and single-tile-batch pitfalls (whole-image FFT 136 ms vs 13-15 ms blocked).",
+      "evidence": "Synthesis of history/round-03 repeat-00 and repeat-01 final reports and repeat-summary.json; every number is cited in the reports. Stage counts: repeat-00 9 scored attempts (8 attempt directories, last a byte-identical resubmission), repeat-01 8 scored attempts; both results selected_source=best_in_budget with zero failed attempts and no rule violations.",
+      "source_evidence": [
+        "history/round-03/executions/repeat-00/final/report.md",
+        "history/round-03/executions/repeat-01/final/report.md",
+        "history/round-03/repeat-summary.json",
+        "history/round-03/executions/repeat-00/result.json",
+        "history/round-03/executions/repeat-01/result.json"
+      ]
+    },
+    {
+      "change": "Carried forward unchanged: hard submission rules (stream-substring ban with the explicit never-write list of global flags, 1MB/UTF-8/name, evasion prohibitions), 7200s-only budget policy (no 120s/300s/30s caps), protocol-defined log-latency-endpoint objective, workflow structure, verification and recording sections, references/evaluator-and-scoring.md and references/submission-rules.md (byte-identical to the stage-4 Skill's copies).",
+      "evidence": "Both stage-4 repeats passed all prechecks and the full pipeline on every scored attempt with zero rule violations (repeat-summary.json: independent_acceptance_passes=2; result.json final_acceptance_error null, agent_report_describes_selected_code=true). protocol.json for stage 5 confirms executor_command_policy=budget_only, objective=log-latency-endpoint with endpoint_weight 0.5 and linear time weighting, executor_seconds=7200, reference_precomputed_handoff=true unchanged. The carried references' sha256 match the stage-4 Skill's file hashes exactly (d3705acc..., f093f7ba...).",
+      "source_evidence": [
+        "history/round-03/repeat-summary.json",
+        "history/round-03/executions/repeat-00/result.json",
+        "history/round-03/executions/repeat-01/result.json",
+        "protocol.json",
+        "platform-contract.md"
+      ]
+    }
+  ],
+  "not_done": [
+    "No test-set feedback was available (test_tasks empty in protocol.json); revisions are evidence-informed only from the recorded same-arm training repeats.",
+    "With n=2 repeats per stage, the stage-3 -> stage-4 improvements (first improvement 2945 s -> 764/1046 s; final best ~28 ms -> 13.3-15.3 ms) are consistent with both Skill improvement and executor variance; the Skill claims only the mechanism (pass gate, demoted library route), not a causal attribution.",
+    "No guidance yet on operators outside the conv/linear-map family (reductions, elementwise, attention); the recorded evidence is conv-only, so the Skill generalizes by method (margin probes, failure diagnosis, scheduling, ladder) rather than by measured cross-family data.",
+    "The all-fp32 vs fp32+complex128 split between the two stage-4 repeats is unresolved: both passed everything with different precision mixes, so the Skill records both under the measured-headroom rule rather than mandating one."
+  ],
+  "gpu_work_executed": false,
+  "internet_research": {
+    "performed": false,
+    "queries": [],
+    "note": "All revisions derived from local history evidence (round-00..03 Skills, repeat summaries, final reports, result.json files, protocol.json, platform-contract.md, artifact/submission.py). No web searches were run; no benchmark solutions, other experiment Skills/results, or held-out answers were sought or exposed."
+  }
+}
